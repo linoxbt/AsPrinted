@@ -1,0 +1,22 @@
+{
+  "name": "AsPrinted",
+  "line": "Opens old Microsoft Publisher files and proves each one still looks and reads the way it did.",
+  "live": "",
+  "claims": [
+    {"id": "EV-01", "claim": "The agent runs on a Fly.io Sprite and its page is public", "target": "Page loads with no sign-in"},
+    {"id": "EV-02", "claim": "It reaches Box through a Sprites connector and holds no key", "target": "Connector answers, 0 secrets found on the Sprite"},
+    {"id": "EV-03", "claim": "Each file opens in its own fork, which is destroyed after", "target": "0 forks left after a run"},
+    {"id": "EV-04", "claim": "The fork that opens files has no internet", "target": "Every outside request fails"},
+    {"id": "EV-05", "claim": "The fork that opens files can't use any connector", "target": "0 connectors allowed"},
+    {"id": "EV-06", "claim": "All 21 public sample files get a stamp and a reason", "target": "21 of 21"},
+    {"id": "EV-07", "claim": "The broken four-page newsletter is repaired", "target": "Stamp is Repaired"},
+    {"id": "EV-08", "claim": "The repair loses no words", "target": "0 of 1,614 lost"},
+    {"id": "EV-09", "claim": "A wrong page is turned away", "target": "Match under 0.50"},
+    {"id": "EV-10", "claim": "A table that vanished in conversion is caught", "target": "Both files flagged"},
+    {"id": "EV-11", "claim": "The AI can't hand out a stamp or run an unlisted repair", "target": "All bad plans refused"},
+    {"id": "EV-12", "claim": "The PDF, editable copy and receipt land in Box, and the original is unchanged", "target": "Same fingerprint before and after"},
+    {"id": "EV-13", "claim": "Search finds a rescued page by what it says", "target": "Right page in the top 3"},
+    {"id": "EV-14", "claim": "Stamps agree with a person on files never used for tuning", "target": "No bad page stamped Verified"},
+    {"id": "EV-15", "claim": "A stranger can run it from the public page", "target": "Finished run, no sign-in"}
+  ]
+}

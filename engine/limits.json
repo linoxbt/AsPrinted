@@ -1,0 +1,10 @@
+{
+  "note": "Provisional. Set on 21 sample files on 2026-12-27. Freeze before scoring any new file.",
+  "min_score": 0.84,
+  "min_weakest_area": 0.50,
+  "min_picture_dark_pct": 1.0,
+  "max_collision_pct_verified": 0.0,
+  "max_collision_pct_repaired": 2.0,
+  "max_covered_pct": 2.0,
+  "max_lost_words_pct": 0.5
+}

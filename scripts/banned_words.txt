@@ -1,0 +1,93 @@
+# One entry per line. Case is ignored. A trailing * matches any ending.
+# Words
+delve*
+seamless*
+leverag*
+robust*
+cutting-edge
+state-of-the-art
+revolution*
+game-chang*
+groundbreaking
+transformative
+innovative
+next-gen*
+world-class
+best-in-class
+enterprise-grade
+production-ready
+battle-tested
+lightning-fast
+blazing*
+effortless*
+supercharg*
+unlock*
+unleash*
+empower*
+elevate*
+streamlin*
+harness*
+holistic*
+synerg*
+paradigm*
+comprehensive*
+powerful
+intuitive*
+user-friendly
+meticulous*
+intricate*
+nuanced
+pivotal
+crucial*
+vibrant
+plethora
+myriad
+tapestry
+testament
+realm
+beacon
+embark*
+foster*
+showcas*
+underscor*
+boasts
+bustling
+nestled
+ever-evolving
+fast-paced
+magical*
+ai-powered
+ai-driven
+powered by ai
+# Phrases
+at its core
+in today's
+in the world of
+it's not just
+not just a
+more than just
+whether you're
+look no further
+say goodbye to
+say hello to
+to the next level
+dive in
+deep dive
+let's explore
+here's the thing
+the best part
+the power of
+under the hood
+it's worth noting
+it is important to note
+rest assured
+one-stop
+# Filler left in code by assistants
+in a real app
+in a real implementation
+for demonstration purposes
+placeholder for
+your code here
+lorem ipsum
+john doe
+acme corp
