@@ -11,7 +11,7 @@ Opens old Microsoft Publisher files and proves each one still looks and reads th
 | Each file opens in its own fork, which is destroyed after | 0 forks left after a run | Not run yet | |
 | The fork that opens files has no internet | Every outside request fails | Not run yet | |
 | The fork that opens files can't use any connector | 0 connectors allowed | Not run yet | |
-| All 21 public sample files get a stamp and a reason | 21 of 21 | Not run yet | |
+| All 21 public sample files get a stamp and a reason | 21 of 21 | Rehearsed: 21 of 21 stamped: 9 Verified, 2 Repaired, 10 Needs your eyes | [2026-12-27, on a laptop](evidence/EV-06/output.txt) |
 | The broken four-page newsletter is repaired | Stamp is Repaired | Rehearsed: Repaired. Match 0.779 to 0.873, colliding words 42.8% to 0.0% | [2026-12-27, on a laptop](evidence/EV-07/output.txt) |
 | The repair loses no words | 0 of 1,614 lost | Rehearsed: Lost words 92 to 0 of 1,614 | [2026-12-27, on a laptop](evidence/EV-08/output.txt) |
 | A wrong page is turned away | Match under 0.50 | Rehearsed: Highest wrong-page match 0.135 | [2026-12-27, on a laptop](evidence/EV-09/output.txt) |
