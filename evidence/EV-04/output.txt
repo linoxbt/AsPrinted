@@ -1,0 +1,6 @@
+https://example.com failed (6)
+https://pypi.org/simple/ failed (6)
+https://api.anthropic.com failed (6)
+https://1.1.1.1 failed (35)
+http://neverssl.com failed (6)
+RESULT 5 of 5 outside requests failed from a fresh fork

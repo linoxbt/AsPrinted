@@ -2,15 +2,15 @@
 
 Opens old Microsoft Publisher files and proves each one still looks and reads the way it did.
 
-## Score: 0 of 15 proven
+## Score: 3 of 15 proven
 
 | Claim | Target | Result | Proof |
 |---|---|---|---|
 | The agent runs on a Fly.io Sprite and its page is public | Page loads with no sign-in | Not run yet | |
 | It reaches Box through a Sprites connector and holds no key | Connector answers, 0 secrets found on the Sprite | Not run yet | |
-| Each file opens in its own fork, which is destroyed after | 0 forks left after a run | Not run yet | |
-| The fork that opens files has no internet | Every outside request fails | Not run yet | |
-| The fork that opens files can't use any connector | 0 connectors allowed | Not run yet | |
+| Each file opens in its own fork, which is destroyed after | 0 forks left after a run | **Pass**: 0 forks before, 1 during (bench-job-1227-202317-47a9), 0 after. Stamp: Repaired | [2026-12-27, on the Sprite](evidence/EV-03/output.txt) |
+| The fork that opens files has no internet | Every outside request fails | **Pass**: 5 of 5 outside requests failed from a fresh fork | [2026-12-27, on the Sprite](evidence/EV-04/output.txt) |
+| The fork that opens files can't use any connector | 0 connectors allowed | **Pass**: 0 connectors allowed on a fresh fork, while the keeper has 0 | [2026-12-27, on the Sprite](evidence/EV-05/output.txt) |
 | All 21 public sample files get a stamp and a reason | 21 of 21 | Rehearsed: 21 of 21 stamped: 9 Verified, 2 Repaired, 10 Needs your eyes | [2026-12-27, on a laptop](evidence/EV-06/output.txt) |
 | The broken four-page newsletter is repaired | Stamp is Repaired | Rehearsed: Repaired. Match 0.779 to 0.873, colliding words 42.8% to 0.0% | [2026-12-27, on a laptop](evidence/EV-07/output.txt) |
 | The repair loses no words | 0 of 1,614 lost | Rehearsed: Lost words 92 to 0 of 1,614 | [2026-12-27, on a laptop](evidence/EV-08/output.txt) |
