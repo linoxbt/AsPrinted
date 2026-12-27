@@ -1,0 +1,136 @@
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/atkinson-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/atkinson-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root {
+  --desk: #0B0C0E;
+  --text: #ECE8DF;
+  --muted: #8F8A80;
+  --gold: #D9A441;
+  --paper: #FFFFFF;
+  --green: #5FA872;
+  --red: #E2643A;
+  /* Ink on white paper needs to be darker than the same colour on the desk. */
+  --ink-green: #2F7A47;
+  --ink-gold: #A87613;
+  --ink-red: #C9471F;
+  --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--desk); color: var(--text); }
+body { margin: 0; font: 400 1.0625rem/1.55 var(--sans); }
+a { color: var(--gold); text-underline-offset: 0.2em; }
+a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.mono { font-family: var(--mono); }
+.small { font-size: 0.8125rem; color: var(--muted); }
+
+.top, main, .foot { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
+.top { padding-top: 1.25rem; }
+.mark { font: 600 0.9375rem var(--mono); letter-spacing: 0.02em; }
+
+h1 { font-size: clamp(1.625rem, 4.2vw, 2.5rem); line-height: 1.18; font-weight: 700; max-width: 22ch; margin: 2.5rem 0 1rem; }
+h2 { font-size: 1.25rem; line-height: 1.3; margin: 0 0 1rem; }
+.intro p { max-width: 38rem; color: var(--text); margin: 0 0 2.5rem; }
+
+/* The run area: form, then the sheet beside the slip. */
+.desk { border-top: 1px solid #23252A; padding-top: 2rem; }
+.start label { display: block; font: 600 0.8125rem var(--mono); color: var(--muted); margin-bottom: 0.375rem; }
+.row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+select, button { font: inherit; min-height: 2.75rem; border-radius: 4px; }
+select { flex: 1 1 14rem; max-width: 22rem; background: #16181C; color: var(--text); border: 1px solid #3A3D44; padding: 0 0.75rem; }
+button { background: var(--gold); color: var(--desk); border: 0; padding: 0 1.25rem; font-weight: 700; cursor: pointer; }
+button:disabled { background: #5A4A26; color: #B8AE98; cursor: wait; }
+.note { color: var(--muted); font-size: 0.9375rem; max-width: 38rem; }
+.problem { color: var(--red); max-width: 38rem; }
+
+.work { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2rem; align-items: start; margin-top: 1.5rem; }
+
+/* Printer's crop marks: eight short rules just outside the page corners. */
+.crop {
+  --m: #6E6A62;
+  margin: 0;
+  padding: 16px;
+  background:
+    linear-gradient(var(--m), var(--m)) left 0 top 16px / 10px 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) left 16px top 0 / 1px 10px no-repeat,
+    linear-gradient(var(--m), var(--m)) right 0 top 16px / 10px 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) right 16px top 0 / 1px 10px no-repeat,
+    linear-gradient(var(--m), var(--m)) left 0 bottom 16px / 10px 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) left 16px bottom 0 / 1px 10px no-repeat,
+    linear-gradient(var(--m), var(--m)) right 0 bottom 16px / 10px 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) right 16px bottom 0 / 1px 10px no-repeat;
+}
+.crop figcaption { margin-top: 0.75rem; }
+.crop img { display: block; width: 100%; height: auto; background: var(--paper); }
+
+.sheet { position: relative; background: var(--paper); color: #1C1C1C; aspect-ratio: 8.5 / 11; display: grid; place-items: center; overflow: hidden; }
+.sheet img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.empty { max-width: 18rem; text-align: center; color: #6B6B6B; padding: 1rem; }
+.stamp-spot { position: absolute; right: 6%; bottom: 7%; }
+
+.slip { background: #14161A; border-left: 3px solid var(--gold); padding: 1rem 1.125rem; min-height: 8rem; }
+.slip-head { margin: 0 0 0.75rem; }
+.lines { list-style: none; margin: 0; padding: 0; font-size: 0.8125rem; line-height: 1.7; }
+.lines li { overflow-wrap: anywhere; }
+.lines li.last { color: var(--gold); }
+
+/* Results */
+.result { margin-top: 2rem; }
+.numbers { border-collapse: collapse; width: 100%; max-width: 40rem; font-size: 0.9375rem; }
+.numbers th, .numbers td { text-align: left; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid #26282D; vertical-align: top; }
+.numbers thead th { font: 600 0.8125rem var(--mono); color: var(--muted); }
+.numbers td { font-family: var(--mono); }
+.numbers tbody th { font-weight: 400; }
+.why { color: var(--red); padding-left: 1.125rem; max-width: 40rem; }
+.compare { display: grid; grid-template-columns: 0.6fr 1fr 1fr; gap: 1.25rem; align-items: start; margin-top: 1.5rem; }
+.compare figcaption { font-size: 0.875rem; color: var(--muted); }
+#hidden-picture { image-rendering: pixelated; }
+.downloads { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin-top: 1.5rem; }
+
+/* Stamps: each has its own word, shape and colour. */
+.stamp { display: inline-grid; place-items: center; text-align: center; font: 700 0.875rem/1.15 var(--mono); letter-spacing: 0.03em; }
+.stamp.verified { width: 6.5rem; height: 6.5rem; border-radius: 50%; border: 3px solid var(--green); color: var(--green); box-shadow: inset 0 0 0 5px var(--desk), inset 0 0 0 6px var(--green); }
+.stamp.repaired { padding: 0.75rem 1rem; border: 5px double var(--gold); color: var(--gold); transform: rotate(-3deg); }
+.stamp.eyes { width: 7rem; height: 7rem; padding: 0.75rem; background: var(--red); color: var(--desk);
+  clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%); }
+.sheet .stamp { font-size: clamp(1rem, 2.4vw, 1.375rem); }
+.sheet .stamp.verified { width: 8.5rem; height: 8.5rem; border-color: var(--ink-green); color: var(--ink-green); box-shadow: inset 0 0 0 6px var(--paper), inset 0 0 0 8px var(--ink-green); background: rgba(255, 255, 255, 0.82); }
+.sheet .stamp.repaired { border-color: var(--ink-gold); color: var(--ink-gold); background: rgba(255, 255, 255, 0.85); }
+.sheet .stamp.eyes { width: 9rem; height: 9rem; background: var(--ink-red); color: var(--paper); }
+.sheet .stamp.pressed { animation: press 260ms ease-out both; }
+@keyframes press { from { opacity: 0; scale: 1.5; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .sheet .stamp.pressed { animation: none; } }
+
+.stamps { margin-top: 4rem; border-top: 1px solid #23252A; padding-top: 2rem; }
+.stamps dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: 0 0 1.25rem; }
+.stamps dt { min-height: 7.5rem; display: flex; align-items: center; }
+.stamps dd { margin: 0.75rem 0 0; color: var(--text); }
+.stamps > p { color: var(--muted); }
+
+.recent { margin-top: 3.5rem; border-top: 1px solid #23252A; padding-top: 2rem; overflow-x: auto; }
+.recent table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
+.recent th { text-align: left; font: 600 0.8125rem var(--mono); color: var(--muted); padding: 0 1rem 0.5rem 0; }
+.recent td { padding: 0.5rem 1rem 0.5rem 0; border-top: 1px solid #1E2024; white-space: nowrap; }
+.tag { font: 600 0.8125rem var(--mono); }
+.tag.verified { color: var(--green); }
+.tag.repaired { color: var(--gold); }
+.tag.eyes { color: var(--red); }
+
+.foot { margin-top: 4rem; padding-bottom: 3rem; color: var(--muted); font-size: 0.9375rem; }
+.foot p { max-width: 40rem; border-top: 1px solid #23252A; padding-top: 1.5rem; }
+
+@media (max-width: 760px) {
+  .work { grid-template-columns: 1fr; gap: 1.25rem; }
+  .compare { grid-template-columns: 1fr 1fr; }
+  .compare figure:first-child { grid-column: 1 / -1; max-width: 12rem; }
+  .stamps dl { grid-template-columns: 1fr; gap: 1.5rem; }
+  .stamps dt { min-height: 0; }
+  select { max-width: none; }
+  button { flex: 1 1 100%; }
+  .recent td:last-child { white-space: normal; }
+}
+@media (max-width: 480px) {
+  .recent th:nth-child(3), .recent td:nth-child(3) { display: none; }
+}
