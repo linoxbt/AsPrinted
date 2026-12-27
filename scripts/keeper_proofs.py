@@ -1,8 +1,11 @@
 """Proofs that run on the keeper Sprite and fork real benches.
 
-    python scripts/keeper_proofs.py EV-03|EV-04|EV-05
+    python scripts/keeper_proofs.py EV-02|EV-03|EV-04|EV-05|EV-12
 """
+import hashlib
 import json
+import os
+import re
 import sys
 import tempfile
 import threading
@@ -11,10 +14,26 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from keeper import forks, jobs  # noqa: E402
+from keeper import box, forks, inbox, jobs  # noqa: E402
 
 SAMPLE = ROOT / "samples" / "publisher" / "SampleNewsletter.pub"
 OUTSIDE = ["https://example.com", "https://pypi.org/simple/", "https://api.anthropic.com", "https://1.1.1.1", "http://neverssl.com"]
+
+
+# Shapes of real keys. A match prints the file and the kind of key, never the text.
+KEY_SHAPES = {
+    "Anthropic key": rb"sk-ant-[A-Za-z0-9_-]{20,}",
+    "Pinecone key": rb"pcsk_[A-Za-z0-9_]{20,}",
+    "Fly token": rb"FlyV1 [A-Za-z0-9+/=_,-]{20,}|fm[12]_[A-Za-z0-9+/=_-]{20,}",
+    "GitHub token": rb"gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}",
+    "AWS key": rb"AKIA[0-9A-Z]{16}",
+    "private key block": rb"-----BEGIN [A-Z ]*PRIVATE KEY-----",
+    "Bearer header": rb"Bearer [A-Za-z0-9._~+/=-]{20,}",
+    "OAuth token": rb'"(?:access|refresh)_token"\s*:\s*"[^"]{10,}"',
+}
+SEARCH = ["/home/sprite", "/etc", "/tmp", "/usr/local", "/opt"]
+# Language runtimes and tools that come with Fly's Sprite image. Their docs and tests hold example keys.
+IMAGE = ("/usr/local/share/mise/installs/", "/opt/s2-default/")
 
 
 def with_fork(check):
@@ -73,6 +92,60 @@ def ev05():
     return status == 0 and not allowed
 
 
+def ev02():
+    with box.client() as client:
+        reply = client.get("/2.0/folders/0", params={"fields": "name"})
+    print("Box through the connector:", reply.status_code)
+    scanned, found = 0, []
+    places = [Path(f"/proc/{pid}/environ") for pid in os.listdir("/proc") if pid.isdigit()]
+    for top in SEARCH:
+        for root, dirs, files in os.walk(top):
+            places += [Path(root) / f for f in files]
+    for path in places:
+        try:
+            if path.is_symlink() or not path.is_file() or (not str(path).startswith("/proc") and path.stat().st_size > 5_000_000):
+                continue  # pipes and sockets would block a read
+            data = path.read_bytes()
+        except OSError:
+            continue
+        scanned += 1
+        kinds = [kind for kind, shape in KEY_SHAPES.items() if re.search(shape, data)]
+        if kinds:
+            found.append((str(path), kinds))
+    ours = [(path, kinds) for path, kinds in found if not path.startswith(IMAGE)]
+    image = [(path, kinds) for path, kinds in found if path.startswith(IMAGE)]
+    print("Searched", ", ".join(SEARCH), "and the environment of every process this Sprite's user can read.")
+    print("Outside the image's own software:", "none" if not ours else "")
+    for path, kinds in ours:
+        print("  ", path, ", ".join(kinds))
+    print("Inside software that came with the Sprite image (examples in docs and tests):")
+    for path, kinds in image:
+        print("  ", path, ", ".join(kinds))
+    print("RESULT", f"Box answered {reply.status_code} through the connector. {len(ours)} secrets found in {scanned:,} files, "
+                    f"apart from {len(image)} example keys in software that came with the Sprite image")
+    return reply.status_code == 200 and not ours
+
+
+def ev12():
+    sample = SAMPLE.read_bytes()
+    with box.client() as client:
+        folder = box.folder(client, box.INBOX)
+        entry = next((e for e in inbox.waiting(client) if e["sha1"] == hashlib.sha1(sample).hexdigest()), None)
+        if entry is None:
+            entry = box.upload(client, folder, SAMPLE.name, sample)
+            print(f"Put {SAMPLE.name} in AsPrinted/Inbox for this test.")
+        result = inbox.rescue(client, entry, say=lambda line: print("  ", line))
+    before, after = result["original_before"], result["original_after"]
+    saved = [f"{e['name']} ({e['size']:,} bytes)" for e in result["saved"]]
+    print(json.dumps({"original": {"before": {k: before[k] for k in ("sha1", "size", "modified_at")} | {"version": before["file_version"]["id"]},
+                                   "after": {k: after[k] for k in ("sha1", "size", "modified_at")} | {"version": after["file_version"]["id"]}},
+                      "saved_to": "AsPrinted/Rescued/" + result["folder"]["name"], "saved": saved,
+                      "stamp": result["receipt"]["stamp"]}, indent=1))
+    same = "same" if result["original_unchanged"] else "CHANGED"
+    print("RESULT", f"Original fingerprint {same} before and after ({before['sha1'][:12]}). Saved {len(saved)} files to AsPrinted/Rescued/{result['folder']['name']}. Stamp: {result['receipt']['stamp']}")
+    return result["original_unchanged"] and len(saved) == 3
+
+
 if __name__ == "__main__":
-    proof = {"EV-03": ev03, "EV-04": ev04, "EV-05": ev05}.get(sys.argv[1] if len(sys.argv) > 1 else "")
+    proof = {"EV-02": ev02, "EV-03": ev03, "EV-04": ev04, "EV-05": ev05, "EV-12": ev12}.get(sys.argv[1] if len(sys.argv) > 1 else "")
     sys.exit(__doc__ if proof is None else (0 if proof() else 1))

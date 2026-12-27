@@ -2,6 +2,21 @@
 
 One entry per choice that would surprise someone. Newest first.
 
+## 2026-12-27: Box is a free personal account, reached only by the keeper
+
+Box's sign-up first offered a paid plan at about 72 USD. The free Individual plan (10 GB, 250 MB per file)
+is enough, and the connector works with it. Lino connected it in the Fly dashboard. Its access rule allows
+only Sprites whose names start with `keeper`, so no `bench-job-` fork matches it.
+
+`keeper/box.py` calls the gateway with plain HTTP and no key. Rescues go to a new folder under
+`AsPrinted/Rescued` each time, and an upload never replaces a file, so a rerun can't overwrite anything.
+
+The key search for EV-02 found 21 matches on the keeper, all in language runtimes and tools that come with
+Fly's Sprite image: Go and Erlang test keys, npm's docs, SDK type files. EV-02 lists every match by file
+and kind, never the text. It passes only if nothing is found outside those two install folders:
+`/usr/local/share/mise/installs/` and `/opt/s2-default/`. Our code, `/home/sprite`, `/etc`, `/tmp` and
+every process's environment had none.
+
 ## 2026-12-27: The bench is a service on each fork, and the keeper only moves bytes
 
 The template runs `bench/start.sh` as a service named `bench` on port 8080. Checkpoint v2 holds it, so
