@@ -1,7 +1,7 @@
 {
   "name": "AsPrinted",
   "line": "Opens old Microsoft Publisher files and proves each one still looks and reads the way it did.",
-  "live": "",
+  "live": "https://http--keeper--default--lino-62.sprites.app/",
   "claims": [
     {"id": "EV-01", "claim": "The agent runs on a Fly.io Sprite and its page is public", "target": "Page loads with no sign-in"},
     {"id": "EV-02", "claim": "It reaches Box through a Sprites connector and holds no key", "target": "Connector answers, 0 secrets found on the Sprite"},

@@ -1,0 +1,1 @@
+{"id": "EV-01", "passed": true, "result": "Page loaded with no sign-in: HTTP 200 from http--keeper--default--lino-62.sprites.app", "command": "python scripts/public_proofs.py EV-01", "exit_code": 0, "where": "sprite", "machine": "keeper", "utc": "2026-12-27 23:25", "seconds": 0.4, "commit": "b815f80", "uncommitted_changes": false, "files": {}}

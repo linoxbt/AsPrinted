@@ -1,0 +1,10 @@
+Start: 200 {"id":"e4d10a940496"}
+   Forked a clean bench.
+   Found the hidden picture.
+   98 of 1614 stored words are missing.
+   Plain conversion: match 0.772, 42.7% of words on top of words.
+   Stamp: Repaired.
+   Bench destroyed.
+PDF: HTTP 200, 309,946 bytes. Page picture: HTTP 200, 300,970 bytes
+Run page: https://http--keeper--default--lino-62.sprites.app/?run=e4d10a940496
+RESULT A signed-out visitor stamped SampleNewsletter.pub Repaired in 136 s and downloaded the PDF
