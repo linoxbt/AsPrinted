@@ -2,6 +2,71 @@
 
 One entry per choice that would surprise someone. Newest first.
 
+## 2026-12-27: Route A works. The keeper forks and destroys benches with grants, and holds no token
+
+Step 1 passed on route A at 20:08 UTC. From inside the keeper, a fork of `bench-template` stamped
+`SampleNewsletter.pub` Repaired (match 0.873, 0.0% colliding, 0 of 1,614 words lost, 117 seconds), could
+not reach the internet, and was destroyed. No Fly token is on any Sprite.
+
+Fly's docs list `sprite.fork` as a grantable service but don't show the call from inside a Sprite, and
+`sprite-env sprite` has no fork command. `sprite-env` talks to a local bridge at `/.sprite/api.sock`. We
+pointed `SPRITE_ENV_SOCKET` at a listener to see its requests: every action is
+`POST /v1/sprites/<name>/control/<action>`. Fork follows the same shape with the body of the public fork
+API. This path is not documented, so if a Fly update breaks it, fall back to route B.
+
+Grants, run from the coding agent's machine:
+
+```
+fly sprites grants create keeper-forks-bench  --service sprite.fork    --source-label keeper --target-label bench
+fly sprites grants create keeper-clears-bench --service sprite.destroy --source-label keeper --target-label bench
+fly sprites grants create keeper-runs-bench   --service sprite.exec    --source-label keeper --target-label bench
+```
+
+From inside the keeper:
+
+```
+curl -sS --unix-socket /.sprite/api.sock -X POST http://sprite.internal/v1/sprites/bench-template/control/fork \
+  -H "Content-Type: application/json" -d '{"id":"v1","new_sprite_name":"bench-job-001"}'
+sprite-env sprite exec bench-job-001 --timeout-ms 400000 -- /bin/sh -lc 'cd /home/sprite/asprinted && .venv/bin/python -m engine.run samples/publisher/SampleNewsletter.pub /tmp/out --tries 24'
+sprite-env sprite destroy bench-job-001
+```
+
+The fork reply is a stream of JSON lines and was HTTP 200. The destroy reply says `deleting`, and the fork
+was gone from `fly sprites list` 15 seconds later. `sprite.exec` was granted only to run step 1 before the
+bench service exists. Step 2 decides whether the keeper still needs it.
+
+Still unknown: whether a fork carries the template's spend limit. Until that is checked, the keeper puts
+a time limit on every job.
+
+## 2026-12-27: The bench is Ubuntu 24.04 with LibreOffice 24.2.7.2, plus DejaVu and OpenSymbol
+
+The default Sprite image is Ubuntu 26.04, whose LibreOffice is not the version the limits were set on.
+The template is built from `ubuntu:24.04`, which ships LibreOffice 24.2.7.2, the version in the spec:
+
+```
+fly sprites create bench-template --label bench --image ubuntu:24.04 --skip-console
+fly sprites spend-limit set bench-template 3
+apt-get install -y --no-install-recommends libreoffice-draw poppler-utils fonts-liberation \
+  fonts-liberation-sans-narrow fontconfig python3-venv python3-pip git ca-certificates curl \
+  fonts-dejavu-core fonts-opensymbol
+```
+
+With only the Liberation fonts, the plain conversion of the newsletter lost 1,067 of 1,614 words, against
+106 in the spec. LibreOffice falls back to DejaVu and OpenSymbol for characters other fonts lack, and
+`--no-install-recommends` had left both out. With them, the plain conversion loses 98 words, which is
+close to the spec. The repaired result was the same both times.
+
+Other things that cost time:
+
+- Sprites 2 had to be switched on in the organization's settings. Sprites made before that stay on
+  Sprites 1, which has no spend limits.
+- The Free plan allows 3 Sprites in all, running or not. Lino deleted the unused `web-terminal` Sprite so
+  the keeper, the template and one fork fit.
+- `fly sprites file push` refuses `/tmp` as a target. Push into `/home/sprite/asprinted` instead.
+- Commands on the bench run as root, and the image has no `sudo` and no systemd.
+- `fly sprites network-policy set` sets the deny rule over HTTPS. No SSH to `sprites.dev` is needed, which
+  matters because the coding agent's machine can't reach port 22.
+
 ## 2026-12-27: Four checks instead of one score
 
 A single picture score rated a newsletter with 123 colliding words (0.857) about the same as a clean
