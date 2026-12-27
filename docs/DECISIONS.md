@@ -2,6 +2,29 @@
 
 One entry per choice that would surprise someone. Newest first.
 
+## 2026-12-27: The bench is a service on each fork, and the keeper only moves bytes
+
+The template runs `bench/start.sh` as a service named `bench` on port 8080. Checkpoint v2 holds it, so
+every fork starts it on its own. The keeper reaches a fork at `http://bench--<fork>.sprite.internal`
+through one more grant:
+
+```
+fly sprites services register bench-template bench --port 8080 -- /home/sprite/asprinted/bench/start.sh
+fly sprites grants create keeper-calls-bench --service bench --source-label keeper --target-label bench
+fly sprites checkpoint create -s bench-template --comment "bench service on 8080 ..."
+```
+
+`engine/run.py` was split into `look()` and `repair()` so the bench can answer `/look` before the
+repairs start. `rescue()` still calls both. On five sample files, the old and new code gave the same
+receipts, timing aside.
+
+A destroyed fork stays in the list as "deleting" for a few seconds and still counts toward the Free plan's
+3 Sprites. A second fork made in that window was refused with HTTP 402. `forks.destroy()` now waits until
+the fork is gone.
+
+EV-05 was first recorded before any connector existed, so the keeper had 0 too. It is rerun after Box is
+connected.
+
 ## 2026-12-27: Route A works. The keeper forks and destroys benches with grants, and holds no token
 
 Step 1 passed on route A at 20:08 UTC. From inside the keeper, a fork of `bench-template` stamped

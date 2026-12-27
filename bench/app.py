@@ -1,0 +1,118 @@
+"""The bench service. It runs on a fork with no internet and no connectors, one file per fork.
+
+Only the keeper can reach it, through a service grant. Every reply is JSON or one file from a fixed list.
+"""
+import re
+import secrets
+import threading
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
+
+from engine.render import page_png
+from engine.run import look, repair
+
+MAX_BYTES = 25 * 1024 * 1024
+MAX_TRIES = 40
+WORK = Path("/tmp/bench")
+FILES = {
+    "hidden-picture.png": ("hidden-picture.png", "image/png"),
+    "plain.pdf": ("plain.pdf", "application/pdf"),
+    "rescued.pdf": ("rescued.pdf", "application/pdf"),
+    "rescued.odg": ("rescued.odg", "application/vnd.oasis.opendocument.graphics"),
+    "receipt.json": ("receipt.json", "application/json"),
+    "plain-page1.png": ("plain.pdf", "image/png"),
+    "rescued-page1.png": ("rescued.pdf", "image/png"),
+}
+
+app = FastAPI()
+jobs = {}
+one_at_a_time = threading.Lock()
+
+
+def run(job_id, step):
+    state = jobs[job_id]
+    try:
+        step(state)
+    except Exception as e:  # any failure becomes a receipt line, so the keeper can stamp Needs your eyes
+        state["error"] = f"The bench could not finish this file: {type(e).__name__}: {e}"
+        state["lines"].append(state["error"])
+        state["status"] = "failed"
+
+
+def do_look(state):
+    state["job"] = look(state["path"], state["out"], state["lines"].append)
+    state["status"] = "done" if state["job"]["done"] else "looked"
+
+
+def do_repair(state):
+    repair(state["job"], state["plans"], state["tries"])
+    state["status"] = "done"
+
+
+@app.get("/healthz")
+def healthz():
+    return {"ok": True}
+
+
+@app.post("/look")
+async def start_look(request: Request, name: str):
+    if not re.fullmatch(r"[\w .()-]{1,120}\.pub", name, re.I):
+        raise HTTPException(400, "The file name must end in .pub and use plain letters and numbers.")
+    body = await request.body()
+    if not body or len(body) > MAX_BYTES:
+        raise HTTPException(413, f"The file must be between 1 byte and {MAX_BYTES // 1024 // 1024} MB.")
+    if not one_at_a_time.acquire(blocking=False):  # never released: a fork is thrown away after one file
+        raise HTTPException(409, "This bench already has a file. Each file gets its own fork.")
+    job_id = secrets.token_hex(8)
+    folder = WORK / job_id
+    folder.mkdir(parents=True)
+    path = folder / name
+    path.write_bytes(body)
+    jobs[job_id] = {"status": "looking", "lines": [], "path": path, "out": folder / "out"}
+    threading.Thread(target=run, args=(job_id, do_look), daemon=True).start()
+    return {"id": job_id}
+
+
+@app.post("/repair/{job_id}")
+async def start_repair(job_id: str, request: Request):
+    state = jobs.get(job_id)
+    if state is None:
+        raise HTTPException(404, "No such job on this bench.")
+    if state["status"] != "looked":
+        raise HTTPException(409, f"This job is {state['status']}, so there is nothing to repair.")
+    body = await request.json()
+    plans, tries = body.get("plans", []), body.get("tries", 24)
+    if not isinstance(plans, list) or not isinstance(tries, int) or not 2 <= tries <= MAX_TRIES:
+        raise HTTPException(400, f"Send plans as a list and tries as a whole number from 2 to {MAX_TRIES}.")
+    state.update(status="repairing", plans=plans[:4], tries=tries)  # valid_plan() checks each plan inside repair()
+    threading.Thread(target=run, args=(job_id, do_repair), daemon=True).start()
+    return {"id": job_id}
+
+
+@app.get("/job/{job_id}")
+def job_status(job_id: str):
+    state = jobs.get(job_id)
+    if state is None:
+        raise HTTPException(404, "No such job on this bench.")
+    reply = {"status": state["status"], "lines": state["lines"]}
+    if "job" in state:
+        reply["receipt"] = state["job"]["receipt"]
+    return reply
+
+
+@app.get("/job/{job_id}/file/{name}")
+def job_file(job_id: str, name: str):
+    state = jobs.get(job_id)
+    if state is None or name not in FILES:
+        raise HTTPException(404, "No such file.")
+    source, kind = FILES[name]
+    path = state["out"] / source
+    if not path.exists():
+        raise HTTPException(404, "This job has not made that file.")
+    if name.endswith("-page1.png"):
+        path = page_png(path, 1, 100)
+    download = name.endswith((".pdf", ".odg"))
+    return FileResponse(path, media_type=kind, filename=name if download else None,
+                        content_disposition_type="attachment" if download else "inline")

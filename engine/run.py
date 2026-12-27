@@ -44,46 +44,81 @@ def attempt(xml, fonts, folder, name, keys, around=True):
     return {**measure(pdf, keys[0], dst, keys[1]), "fonts": fonts, "stories": stories, "pdf": pdf, "fodg": dst}
 
 
-def rescue(pub, out, plans=(), tries=40):
+MAX_PAGES = 40
+
+
+def quiet(line):
+    pass
+
+
+def look(pub, out, say=quiet):
+    """Convert the file as it is and run the checks. The job is done when no repair is needed."""
     started, pub, out = time.time(), Path(pub), Path(out)
     work = out / "work"
     work.mkdir(parents=True, exist_ok=True)
     receipt = {"file": pub.name, "sha256": hashlib.sha256(pub.read_bytes()).hexdigest(),
                "libreoffice": subprocess.run(["soffice", "--version"], capture_output=True, text=True).stdout.split(" ")[1],
                "tries": 0, "rejected_plans": 0}
+    job = {"receipt": receipt, "out": out, "started": started, "say": say, "work": work, "done": False}
+
+    def done(verdict, why):
+        job.update(done=True, receipt=finish(receipt, out, started, verdict, why))
+        say(f"Stamp: {verdict}.")
+        return job
+
     key, stored = hidden_picture(pub), stored_text(pub)
-    keys = (key, stored)
+    say("Found the hidden picture." if key else "This file has no hidden picture.")
     if key:
         key.save(out / "hidden-picture.png")
     try:
         fodg = soffice(pub, "fodg", work)
         plain_pdf = soffice(pub, "pdf", work)
     except RenderError as e:
-        return finish(receipt, out, started, EYES, [str(e)])
+        return done(EYES, [str(e)])
+    pages = page_count(plain_pdf)
+    if pages > MAX_PAGES:
+        return done(EYES, [f"The file has {pages} pages. The bench checks files of up to {MAX_PAGES} pages."])
     shutil.copy(plain_pdf, out / "plain.pdf")
     before = measure(plain_pdf, key, fodg, stored)
     receipt["before"] = public(before)
+    if before["words_lost"]:
+        say(f"{before['words_lost']['missing']} of {before['words_lost']['stored']} stored words are missing.")
+    if before["page_one"]:
+        say(f"Plain conversion: match {before['page_one']['score']}, {before['collision_pct']}% of words on top of words.")
     verdict, why = stamp(before, repaired=False)
     if verdict == VERIFIED or key is None:
         shutil.copy(plain_pdf, out / "rescued.pdf")
         shutil.copy(soffice(fodg, "odg", work), out / "rescued.odg")
-        return finish(receipt, out, started, verdict, why)
-
+        return done(verdict, why)
     xml = fodg.read_text(encoding="utf-8")
-    missing, allowed = missing_fonts(xml), installed_fonts()
-    receipt["missing_fonts"] = missing
-    best = attempt(xml, {f: first_guess(f) for f in missing}, work, "t0", keys)
-    flat = attempt(xml, best["fonts"], work, "t1", keys, around=False)
+    receipt["missing_fonts"] = missing_fonts(xml)
+    job.update(xml=xml, fodg=fodg, plain_pdf=plain_pdf, before=before, why=why, keys=(key, stored))
+    return job
+
+
+def repair(job, plans=(), tries=40):
+    """Try repairs on a job that look() left open, keep the best, and stamp it."""
+    receipt, out, work, keys, xml, say = (job[k] for k in ("receipt", "out", "work", "keys", "xml", "say"))
+    missing, allowed = receipt["missing_fonts"], installed_fonts()
+    count = 0
+
+    def trial(fonts, around=True):
+        nonlocal count
+        t = attempt(xml, fonts, work, f"t{count}", keys, around)
+        count += 1
+        say(f"Try {count} of {tries}, match {t['page_one']['score']}.")
+        return t
+
+    best = trial({f: first_guess(f) for f in missing})
+    flat = trial(best["fonts"], around=False)
     around = best["rank"] >= flat["rank"]  # step over pictures only when that scores at least as well
-    best, count = (best if around else flat), 2
+    best = best if around else flat
     for plan in plans:
         clean = valid_plan(plan, missing, allowed)
         if clean is None:
             receipt["rejected_plans"] += 1
             continue
-        trial = attempt(xml, {**best["fonts"], **clean}, work, f"t{count}", keys, around)
-        count += 1
-        best = max(best, trial, key=lambda t: t["rank"])
+        best = max(best, trial({**best["fonts"], **clean}, around), key=lambda t: t["rank"])
     improved = True
     while improved and count < tries:  # nudge one font at a time, keep only what scores higher
         improved = False
@@ -93,20 +128,27 @@ def rescue(pub, out, plans=(), tries=40):
             for option in options:
                 if count >= tries or option[1] not in range(60, 131):
                     continue
-                trial = attempt(xml, {**best["fonts"], face: list(option)}, work, f"t{count}", keys, around)
-                count += 1
-                if trial["rank"] > best["rank"] + 1e-3:
-                    best, improved = trial, True
+                candidate = trial({**best["fonts"], face: list(option)}, around)
+                if candidate["rank"] > best["rank"] + 1e-3:
+                    best, improved = candidate, True
     receipt["tries"] = count
-    if best["rank"] <= before["rank"]:
-        shutil.copy(plain_pdf, out / "rescued.pdf")
-        shutil.copy(soffice(fodg, "odg", work), out / "rescued.odg")
-        return finish(receipt, out, started, EYES, why + ["No repair scored higher than the plain conversion."])
-    shutil.copy(best["pdf"], out / "rescued.pdf")
-    shutil.copy(soffice(best["fodg"], "odg", work), out / "rescued.odg")
-    receipt.update(after=public(best), fonts=best["fonts"], stories=best["stories"])
-    verdict, why = stamp(best, repaired=True)
-    return finish(receipt, out, started, verdict, why)
+    if best["rank"] <= job["before"]["rank"]:
+        shutil.copy(job["plain_pdf"], out / "rescued.pdf")
+        shutil.copy(soffice(job["fodg"], "odg", work), out / "rescued.odg")
+        verdict, why = EYES, job["why"] + ["No repair scored higher than the plain conversion."]
+    else:
+        shutil.copy(best["pdf"], out / "rescued.pdf")
+        shutil.copy(soffice(best["fodg"], "odg", work), out / "rescued.odg")
+        receipt.update(after=public(best), fonts=best["fonts"], stories=best["stories"])
+        verdict, why = stamp(best, repaired=True)
+    job.update(done=True, receipt=finish(receipt, out, job["started"], verdict, why))
+    say(f"Stamp: {verdict}.")
+    return job["receipt"]
+
+
+def rescue(pub, out, plans=(), tries=40):
+    job = look(pub, out)
+    return job["receipt"] if job["done"] else repair(job, plans, tries)
 
 
 def public(m):
