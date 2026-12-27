@@ -2,6 +2,19 @@
 
 One entry per choice that would surprise someone. Newest first.
 
+## 2026-12-27: Forks have no spend limit, so the public page has a daily cap
+
+During a run, `fly sprites spend-limit bench-job-...` showed no limit, while the template has $3 and the
+keeper $5. A fork does not carry its template's limit, and the keeper's grants can't set one. Two things
+bound the cost instead: each job has a 5-minute deadline and its fork is always destroyed, and the page
+starts at most 120 runs in any 24 hours, about four hours of fork time. The page shows how many are left.
+
+The page offers only the public samples, never uploads. It leaves out `60685.pub`, which looks like a real
+person's CV, and `SampleBrochure.pub`, whose second page shows a painting still in copyright.
+
+The page's two typefaces are served from the keeper, with their licences next to them, so a visitor's
+browser makes no call to a font service.
+
 ## 2026-12-27: Box is a free personal account, reached only by the keeper
 
 Box's sign-up first offered a paid plan at about 72 USD. The free Individual plan (10 GB, 250 MB per file)

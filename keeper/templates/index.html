@@ -33,7 +33,7 @@
         <button type="submit" id="go">Stamp this file</button>
       </div>
       <p class="note">These are {{ samples|length }} public test files from the Apache POI project. A file takes about two
-        minutes, and one file is checked at a time.</p>
+        minutes, and one file is checked at a time. The page checks up to {{ per_day }} files a day, and {{ left }} are left today.</p>
       <p class="problem" id="problem" role="alert" hidden></p>
     </form>
 

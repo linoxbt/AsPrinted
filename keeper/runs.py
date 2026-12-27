@@ -19,6 +19,8 @@ SAMPLES = ROOT / "samples" / "publisher"
 NOT_SHOWN = {"60685.pub", "SampleBrochure.pub"}
 DATA = Path.home() / "data"
 MAX_WAITING = 4
+# Forks don't carry the template's spend limit, so the public page caps how many it starts in a day.
+PER_DAY = 120
 KEEP_RUNS = 60
 FILES = ("hidden-picture.png", "plain-page1.png", "rescued-page1.png", "rescued.pdf", "rescued.odg", "receipt.json")
 
@@ -54,10 +56,18 @@ def submit(file):
         waiting = con.execute("select count(*) from runs where status in ('queued', 'running')").fetchone()[0]
         if waiting > MAX_WAITING:
             raise Busy(f"{waiting} files are already waiting. Each takes about two minutes, so try again in a few minutes.")
+        today = used_today(con)
+        if today >= PER_DAY:
+            raise Busy(f"The page has checked {today} files in the last 24 hours, which is its daily limit. Try again later.")
         run_id = secrets.token_hex(6)
         con.execute("insert into runs (id, file, status, created) values (?, ?, 'queued', ?)", (run_id, file, time.time()))
     wake.set()
     return run_id
+
+
+def used_today(con=None):
+    with (con or db()) as c:
+        return c.execute("select count(*) from runs where created > ?", (time.time() - 86400,)).fetchone()[0]
 
 
 def summary(receipt):

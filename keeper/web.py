@@ -36,7 +36,8 @@ async def headers(request: Request, call_next):
 
 @app.get("/")
 def index(request: Request):
-    return pages.TemplateResponse(request, "index.html", {"samples": runs.samples(), "recent": runs.recent()})
+    return pages.TemplateResponse(request, "index.html", {"samples": runs.samples(), "recent": runs.recent(),
+                                                              "per_day": runs.PER_DAY, "left": max(0, runs.PER_DAY - runs.used_today())})
 
 
 @app.get("/healthz")
