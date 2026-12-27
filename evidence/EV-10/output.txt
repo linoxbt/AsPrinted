@@ -1,0 +1,3 @@
+Sample98.pub Needs your eyes ['16 of 100 stored words are missing, such as 2, bottom, left, on.', 'No repair scored higher than the plain conversion.']
+Sample2000.pub Needs your eyes ['16 of 100 stored words are missing, such as 2, bottom, left, on.', 'No repair scored higher than the plain conversion.']
+RESULT Sample98.pub: 16 words missing, Needs your eyes; Sample2000.pub: 16 words missing, Needs your eyes

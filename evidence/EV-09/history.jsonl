@@ -1,0 +1,1 @@
+{"id": "EV-09", "passed": true, "result": "Highest wrong-page match 0.135", "command": "python3 scripts/proofs.py EV-09", "exit_code": 0, "where": "laptop", "machine": "vm", "utc": "2026-12-27 08:40", "seconds": 1.8, "commit": "72b05f8", "uncommitted_changes": false, "files": {}}

@@ -1,0 +1,7 @@
+{
+ "Sample.pub": -0.075,
+ "SampleBrochure.pub": 0.085,
+ "51318.pub": 0.135,
+ "Simple.pub": -0.066
+}
+RESULT Highest wrong-page match 0.135

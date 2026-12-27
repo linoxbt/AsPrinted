@@ -12,11 +12,11 @@ Opens old Microsoft Publisher files and proves each one still looks and reads th
 | The fork that opens files has no internet | Every outside request fails | Not run yet | |
 | The fork that opens files can't use any connector | 0 connectors allowed | Not run yet | |
 | All 21 public sample files get a stamp and a reason | 21 of 21 | Not run yet | |
-| The broken four-page newsletter is repaired | Stamp is Repaired | Not run yet | |
+| The broken four-page newsletter is repaired | Stamp is Repaired | Rehearsed: Repaired. Match 0.779 to 0.873, colliding words 42.8% to 0.0% | [2026-12-27, on a laptop](evidence/EV-07/output.txt) |
 | The repair loses no words | 0 of 1,614 lost | Not run yet | |
-| A wrong page is turned away | Match under 0.50 | Not run yet | |
-| A table that vanished in conversion is caught | Both files flagged | Not run yet | |
-| The AI can't hand out a stamp or run an unlisted repair | All bad plans refused | Not run yet | |
+| A wrong page is turned away | Match under 0.50 | Rehearsed: Highest wrong-page match 0.135 | [2026-12-27, on a laptop](evidence/EV-09/output.txt) |
+| A table that vanished in conversion is caught | Both files flagged | Rehearsed: Sample98.pub: 16 words missing, Needs your eyes; Sample2000.pub: 16 words missing, Needs your eyes | [2026-12-27, on a laptop](evidence/EV-10/output.txt) |
+| The AI can't hand out a stamp or run an unlisted repair | All bad plans refused | Rehearsed: 8 of 8 bad plans refused | [2026-12-27, on a laptop](evidence/EV-11/output.txt) |
 | The PDF, editable copy and receipt land in Box, and the original is unchanged | Same fingerprint before and after | Not run yet | |
 | Search finds a rescued page by what it says | Right page in the top 3 | Not run yet | |
 | Stamps agree with a person on files never used for tuning | No bad page stamped Verified | Not run yet | |

@@ -1,0 +1,14 @@
+{
+  "id": "EV-10",
+  "passed": true,
+  "result": "Sample98.pub: 16 words missing, Needs your eyes; Sample2000.pub: 16 words missing, Needs your eyes",
+  "command": "python3 scripts/proofs.py EV-10",
+  "exit_code": 0,
+  "where": "laptop",
+  "machine": "vm",
+  "utc": "2026-12-27 08:40",
+  "seconds": 3.8,
+  "commit": "72b05f8",
+  "uncommitted_changes": false,
+  "files": {}
+}

@@ -1,0 +1,1 @@
+{"id": "EV-11", "passed": true, "result": "8 of 8 bad plans refused", "command": "python3 scripts/proofs.py EV-11", "exit_code": 0, "where": "laptop", "machine": "vm", "utc": "2026-12-27 08:40", "seconds": 0.2, "commit": "72b05f8", "uncommitted_changes": false, "files": {}}

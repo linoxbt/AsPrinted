@@ -1,0 +1,138 @@
+{
+ "before": {
+  "score": 0.779,
+  "weakest_area": 0.162,
+  "picture_dark_pct": 28.6
+ },
+ "after": {
+  "score": 0.873,
+  "weakest_area": 0.662,
+  "picture_dark_pct": 28.6
+ },
+ "fonts": {
+  "Elephant": [
+   "Liberation Serif",
+   100
+  ],
+  "Franklin Gothic Book": [
+   "Liberation Sans",
+   95
+  ],
+  "Franklin Gothic Demi Cond": [
+   "Liberation Sans Narrow",
+   90
+  ],
+  "Franklin Gothic Medium Cond": [
+   "Liberation Sans Narrow",
+   90
+  ],
+  "Noto Sans": [
+   "Liberation Sans",
+   95
+  ],
+  "Rockwell Condensed": [
+   "Liberation Sans Narrow",
+   90
+  ],
+  "Sylfaen": [
+   "Liberation Serif",
+   100
+  ],
+  "Times New Roman": [
+   "Liberation Serif",
+   100
+  ]
+ },
+ "stories": [
+  {
+   "page": 1,
+   "words": 150,
+   "placed": [
+    68,
+    82
+   ]
+  },
+  {
+   "page": 1,
+   "words": 76,
+   "placed": [
+    23,
+    24,
+    29
+   ]
+  },
+  {
+   "page": 1,
+   "words": 86,
+   "placed": [
+    26,
+    36,
+    24
+   ]
+  },
+  {
+   "page": 2,
+   "words": 174,
+   "placed": [
+    48,
+    53,
+    73
+   ]
+  },
+  {
+   "page": 2,
+   "words": 104,
+   "placed": [
+    57,
+    13,
+    34
+   ]
+  },
+  {
+   "page": 2,
+   "words": 113,
+   "placed": [
+    48,
+    50,
+    15
+   ]
+  },
+  {
+   "page": 3,
+   "words": 174,
+   "placed": [
+    42,
+    51,
+    81
+   ]
+  },
+  {
+   "page": 3,
+   "words": 104,
+   "placed": [
+    57,
+    13,
+    34
+   ]
+  },
+  {
+   "page": 3,
+   "words": 113,
+   "placed": [
+    48,
+    50,
+    15
+   ]
+  },
+  {
+   "page": 4,
+   "words": 204,
+   "placed": [
+    44,
+    32,
+    128
+   ]
+  }
+ ]
+}
+RESULT Repaired. Match 0.779 to 0.873, colliding words 42.8% to 0.0%

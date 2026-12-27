@@ -1,0 +1,14 @@
+{
+  "id": "EV-07",
+  "passed": true,
+  "result": "Repaired. Match 0.779 to 0.873, colliding words 42.8% to 0.0%",
+  "command": "python3 scripts/proofs.py EV-07",
+  "exit_code": 0,
+  "where": "laptop",
+  "machine": "vm",
+  "utc": "2026-12-27 08:40",
+  "seconds": 66.3,
+  "commit": "72b05f8",
+  "uncommitted_changes": false,
+  "files": {}
+}
