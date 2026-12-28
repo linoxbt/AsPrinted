@@ -54,6 +54,9 @@ def add(run_id, file, sha256, pages):
     with client() as pc:
         ensure_index(pc)
         reply = pc.post(f"{DOCS}/upsert", json={"documents": documents})
+        if reply.status_code == 502:  # right after the index is made, the gateway may not know its address yet
+            time.sleep(15)
+            reply = pc.post(f"{DOCS}/upsert", json={"documents": documents})
         if reply.status_code not in (200, 202):
             raise SearchError(f"Pinecone did not take the pages: {reply.status_code} {reply.text[:200]}")
         return reply.json().get("upserted_count", len(documents))
@@ -72,7 +75,7 @@ def find(query, top=5):
             return []
         if reply.status_code != 200:
             raise SearchError(f"Pinecone could not search just now: {reply.status_code}.")
-    return [{"id": m["_id"], "score": round(m.get("_score", 0), 3), "file": m.get("file"), "page": m.get("page"),
+    return [{"id": m["_id"], "score": round(m.get("_score", 0), 3), "file": m.get("file"), "page": int(m.get("page") or 0),
              "run_id": m.get("run_id"), "piece": piece(m.get("body", ""), query)} for m in reply.json().get("matches", [])]
 
 

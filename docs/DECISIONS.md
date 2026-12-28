@@ -252,3 +252,26 @@ LibreOffice puts the whole story into every linked text box. Splitting it back t
 - Lino chose to keep the model step after that result. It costs about 2 cents per stuck file, runs only after the
   built-in search fails, and cannot change a stamp by itself. The step 5 gate holds: EV-11 passes on the Sprite, and
   on the newsletter the result is the same with and without the model.
+
+## 2026-12-28: Search over the rescued sample pages
+
+- Lino made a free Pinecone Starter account and connected it to the keeper. Like the other connectors it only
+  works for Sprites named `keeper...`. No key is on any Sprite.
+- One document index, `asprinted-pages`, on AWS `us-east-1` (the only region Starter allows), with `body` as a
+  full-text field. The connector can make an index but not delete one, so the name stays fixed.
+- The bench reads each rescued page's words with `pdftotext` and hands them over as `rescued-text.json`, so the
+  keeper never parses anything made from a file. Saved as checkpoint v6:
+
+  ```
+  fly sprites file push -s bench-template -p bench/app.py /home/sprite/asprinted/bench/app.py
+  fly sprites exec -s bench-template -- sprite-env services restart bench
+  fly sprites checkpoint create -s bench-template --comment "bench gives the rescued text of each page for search"
+  ```
+
+- After a sample run the keeper adds one document per page. A page's id comes from the file's fingerprint, so the
+  same sample run again replaces its pages. A person's own files and Box files are never added.
+- First test on the keeper: adding 2 pages took 1 second and a search found them right away. The very first add,
+  seconds after the index was made, got a 502 from the gateway, so an add now waits 15 seconds and tries once more.
+- EV-13 searches, signed out on the public page, five longer words that appear on only one page of the newsletter,
+  and needs that page in the top 3. Pages whose longer words all appear on other pages are not searched, and the
+  proof says how many.
