@@ -182,3 +182,24 @@ LibreOffice puts the whole story into every linked text box. Splitting it back t
   the first of these files.
 - EV-06 to EV-11 open .pub files, so on the Sprite they run on a bench: `scripts/on_bench.py` puts the proof in the
   same queue, the worker forks a bench and runs `scripts/proofs.py` there, and `record.py` on the keeper records it.
+
+## 2026-12-28: The Inbox is rescued every night
+
+- `keeper/nightly.py` lists `AsPrinted/Inbox` and rescues each file not rescued before. A file is remembered by its
+  Box id and sha1 in the `rescued` table of `runs.db`, which `tidy()` never trims. A new version of a file has a new
+  sha1, so it runs again. A run that fails is not remembered, so it is tried the next night.
+- Files go through the run queue one at a time, so a visitor's run waits at most one file.
+- Fly's notes say services and loops don't keep a Sprite awake and that scheduled work should use an automation.
+  This one runs at 02:17 UTC, holds the Sprite awake while files run, stops starting files after 50 minutes, and is
+  stopped after an hour:
+
+  ```
+  sprite-env automation create nightly-inbox --cron "17 2 * * *" --exec --timeout 3600 --after sleep_if_woken --paused \
+    -- /bin/sh -lc "cd /home/sprite/asprinted && /home/sprite/venv/bin/python -m keeper.nightly >> /home/sprite/data/nightly.log 2>&1"
+  sprite-env automation run nightly-inbox
+  sprite-env automation resume nightly-inbox
+  ```
+
+- Tested by hand on the keeper before the schedule was turned on. The first run rescued `SampleNewsletter.pub`
+  (Repaired, saved to `AsPrinted/Rescued/SampleNewsletter (5)`). The second run found 1 file, rescued before, and
+  started nothing.

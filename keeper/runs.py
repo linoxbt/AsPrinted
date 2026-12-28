@@ -44,6 +44,9 @@ def db():
     con.row_factory = sqlite3.Row
     con.execute("""create table if not exists runs (id text primary key, file text, status text, created real,
                    started real, finished real, lines text default '[]', receipt text, error text)""")
+    # Kept apart from runs, which tidy() trims: a Box file is rescued once for each version of it.
+    con.execute("""create table if not exists rescued (box_id text, sha1 text, run_id text, stamp text, finished real,
+                   primary key (box_id, sha1))""")
     have = {r[1] for r in con.execute("pragma table_info(runs)")}
     if "source" not in have:
         con.execute("alter table runs add column source text default 'sample'")
@@ -102,6 +105,12 @@ def upload(run_id):
 def queued_box_ids(source):
     with db() as con:
         return {r[0] for r in con.execute("select box_id from runs where source = ? and status in ('queued', 'running')", (source,))}
+
+
+def rescued_keys():
+    """Box files already rescued, as (Box id, sha1) pairs."""
+    with db() as con:
+        return {(r[0], r[1]) for r in con.execute("select box_id, sha1 from rescued")}
 
 
 def used_today(con=None):
@@ -198,6 +207,9 @@ def work_one():
                 saved = inbox.rescue(client, {"id": row["box_id"], "name": row["file"]}, folder(run_id), say=say(run_id))
             receipt = {**summary(saved["receipt"]), "box_folder": saved["folder"]["name"],
                        "original_unchanged": saved["original_unchanged"]}
+            with write, db() as con:
+                con.execute("insert or replace into rescued values (?, ?, ?, ?, ?)",
+                            (row["box_id"], saved["original_before"]["sha1"], run_id, receipt["stamp"], time.time()))
         else:
             pub = upload(run_id) if row["source"] == "upload" else SAMPLES / row["file"]
             receipt = summary(jobs.rescue(pub, folder(run_id), say=say(run_id)))
