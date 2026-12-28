@@ -16,7 +16,7 @@ from .checks import collisions, picture_match
 from .picture import hidden_picture
 from .render import RenderError, page_count, page_png, soffice
 from .repair import BODY, apply_fonts, covered_words, first_guess, installed_fonts, missing_fonts, split_stories, valid_plan
-from .stamp import EYES, VERIFIED, stamp
+from .stamp import EYES, REPAIRED, VERIFIED, stamp
 from .stored_text import missing_words, stored_text
 
 
@@ -100,37 +100,51 @@ def repair(job, plans=(), tries=40):
     """Try repairs on a job that look() left open, keep the best, and stamp it."""
     receipt, out, work, keys, xml, say = (job[k] for k in ("receipt", "out", "work", "keys", "xml", "say"))
     missing, allowed = receipt["missing_fonts"], installed_fonts()
-    count = 0
+    count, passing = 0, None
 
     def trial(fonts, around=True):
-        nonlocal count
+        nonlocal count, passing
         t = attempt(xml, fonts, work, f"t{count}", keys, around)
         count += 1
         say(f"Try {count} of {tries}, match {t['page_one']['score']}.")
+        # A try that passes every check is a finished repair. More tries only spend time on a higher number.
+        if passing is None and stamp(t, repaired=True)[0] == REPAIRED:
+            passing = t
+            say(f"Try {count} passes every check, so the search stops here.")
         return t
 
-    best = trial({f: first_guess(f) for f in missing})
-    flat = trial(best["fonts"], around=False)
-    around = best["rank"] >= flat["rank"]  # step over pictures only when that scores at least as well
-    best = best if around else flat
+    def done():
+        return passing is not None or count >= tries
+
+    clean_plans = []
     for plan in plans:
         clean = valid_plan(plan, missing, allowed)
         if clean is None:
             receipt["rejected_plans"] += 1
-            continue
+        else:
+            clean_plans.append(clean)
+    best, around = trial({f: first_guess(f) for f in missing}), True
+    if not done():
+        flat = trial(best["fonts"], around=False)
+        around = best["rank"] >= flat["rank"]  # step over pictures only when that scores at least as well
+        best = best if around else flat
+    for clean in clean_plans:
+        if done():
+            break
         best = max(best, trial({**best["fonts"], **clean}, around), key=lambda t: t["rank"])
     improved = True
-    while improved and count < tries:  # nudge one font at a time, keep only what scores higher
+    while improved and not done():  # nudge one font at a time, keep only what scores higher
         improved = False
         for face in missing:
             family, width = best["fonts"][face]
             options = [(family, w) for w in (width - 5, width + 5, width + 10)] + [(b, 95) for b in BODY.values() if b != family]
             for option in options:
-                if count >= tries or option[1] not in range(60, 131):
+                if done() or option[1] not in range(60, 131):
                     continue
                 candidate = trial({**best["fonts"], face: list(option)}, around)
                 if candidate["rank"] > best["rank"] + 1e-3:
                     best, improved = candidate, True
+    best = passing or best
     receipt["tries"] = count
     if best["rank"] <= job["before"]["rank"]:
         shutil.copy(job["plain_pdf"], out / "rescued.pdf")
