@@ -8,28 +8,15 @@ import json
 from pathlib import Path
 
 import anthropic
-import httpx
 
-GATEWAY_LIST = "http://sprite.internal/v1/gateway/list"
+from . import gateway
+
 MODEL = "claude-opus-5-6"
 MAX_PLANS = 4
 
 
 class SuggestError(RuntimeError):
     pass
-
-
-def gateway():
-    """The Anthropic connector's address on this Sprite. The gateway adds the key; none is kept here."""
-    try:
-        reply = httpx.get(GATEWAY_LIST, params={"provider": "anthropic"}, timeout=20)
-        reply.raise_for_status()
-    except httpx.HTTPError as e:
-        raise SuggestError(f"The keeper could not find its Anthropic connector: {e}") from e
-    for c in reply.json().get("connections", []):
-        if c.get("provider") == "anthropic" and c.get("gateway_base_url"):
-            return c["gateway_base_url"]
-    raise SuggestError("The Anthropic connector is not connected to this Sprite.")
 
 
 def schema(missing, fonts, widths):
@@ -66,7 +53,11 @@ def ask(hidden_picture, plain_page, receipt, choices):
         "lengths, where text wraps, and whether each font has serifs or is narrow. Order the plans best first."
     )
     try:
-        client = anthropic.Anthropic(base_url=gateway(), api_key="added-by-the-fly-gateway", timeout=120, max_retries=2)
+        url = gateway.base("anthropic")
+    except gateway.GatewayError as e:
+        raise SuggestError(str(e)) from e
+    try:
+        client = anthropic.Anthropic(base_url=url, api_key="added-by-the-fly-gateway", timeout=120, max_retries=2)
         reply = client.messages.create(
             model=MODEL, max_tokens=4000, output_config={
                 "effort": "medium", "format": {"type": "json_schema", "schema": schema(missing, choices["fonts"], choices["widths"])}},

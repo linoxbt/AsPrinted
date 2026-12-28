@@ -11,12 +11,13 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
+import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import blind, box, inbox, runs
+from . import blind, box, inbox, runs, search
 
 HERE = Path(__file__).parent
 EVIDENCE = runs.ROOT / "evidence"
@@ -203,6 +204,18 @@ def make(private=False):
     def history(request: Request):
         return app_page(request, "runs", recent=runs.recent(runs.KEEP_RUNS, public=not private),
                         counts=runs.counts(public=not private), keep=runs.KEEP_RUNS)
+
+    @app.get("/app/search")
+    def find(request: Request, q: str = ""):
+        found, problem = [], None
+        try:
+            found = search.find(q) if q.strip() else []
+        except (search.SearchError, httpx.HTTPError) as e:
+            problem = f"Search is not answering: {e}" if isinstance(e, search.SearchError) else "Search is not answering."
+        for f in found:
+            run = runs.get(f["run_id"]) if f.get("run_id") else None
+            f["link"] = bool(run and run["status"] == "done")
+        return app_page(request, "search", q=q[:search.MAX_QUERY], found=found, problem=problem, most=search.MAX_QUERY)
 
     @app.get("/app/proof")
     def proof(request: Request):

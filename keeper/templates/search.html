@@ -1,0 +1,32 @@
+{% extends "app.html" %}
+{% block title %}Search: AsPrinted{% endblock %}
+{% block body %}
+  {% with eyebrow="Search", heading="Find a rescued page by its words.", soft="Sample files only.",
+     lead="Each sample file's rescued pages are added to search when a run finishes. Your own files are never added." %}
+  {% include "head.html" %}
+  {% endwith %}
+
+  <section class="block block-flush" aria-label="Search the rescued pages">
+    <form class="search-form" method="get" action="/app/search" role="search">
+      <label class="app-label mono" for="q">Words on the page</label>
+      <div class="search-row">
+        <input id="q" name="q" type="search" value="{{ q }}" maxlength="{{ most }}" placeholder="excursion to the zoo" autocomplete="off">
+        <button class="btn btn-dark" type="submit">Search</button>
+      </div>
+    </form>
+    {% if problem %}
+    <p class="none">{{ problem }} Your runs are not affected. Try again in a minute.</p>
+    {% elif q and not found %}
+    <p class="none">No rescued page has those words. Try fewer or simpler words.</p>
+    {% elif found %}
+    <ol class="search-results">
+      {% for f in found %}
+      <li>
+        <p class="mono search-where">{{ f.file }}, page {{ f.page }}{% if f.link %} <a href="/app?run={{ f.run_id }}">See the run</a>{% endif %}</p>
+        <p class="search-piece">{{ f.piece }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -11,7 +11,8 @@ from . import forks, suggest
 
 DEADLINE_S = 600  # room for a second round with the model's plans
 PLANS = Path.home() / "data" / "plans"  # the model's plans for each file fingerprint, so a sample is asked once
-COLLECT = ("receipt.json", "rescued.pdf", "rescued.odg", "hidden-picture.png", "plain-page1.png", "rescued-page1.png")
+COLLECT = ("receipt.json", "rescued.pdf", "rescued.odg", "hidden-picture.png", "plain-page1.png", "rescued-page1.png",
+           "rescued-text.json")
 
 
 class JobError(RuntimeError):

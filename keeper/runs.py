@@ -11,7 +11,9 @@ import threading
 import time
 from pathlib import Path
 
-from . import box, forks, inbox, jobs
+import httpx
+
+from . import box, forks, inbox, jobs, search
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "samples" / "publisher"
@@ -212,7 +214,10 @@ def work_one():
                             (row["box_id"], saved["original_before"]["sha1"], run_id, receipt["stamp"], time.time()))
         else:
             pub = upload(run_id) if row["source"] == "upload" else SAMPLES / row["file"]
-            receipt = summary(jobs.rescue(pub, folder(run_id), say=say(run_id)))
+            raw = jobs.rescue(pub, folder(run_id), say=say(run_id))
+            if row["source"] == "sample":
+                index(run_id, row["file"], raw, say(run_id))
+            receipt = summary(raw)
         status, error, receipt = "done", None, json.dumps(receipt)
     except Exception as e:  # the person sees what went wrong, and the file gets no stamp
         status, error, receipt = "failed", f"The run stopped: {e}", None
@@ -222,6 +227,18 @@ def work_one():
         con.execute("update runs set status = ?, error = ?, receipt = ?, finished = ? where id = ?",
                     (status, error, receipt, time.time(), run_id))
     return True
+
+
+def index(run_id, file, receipt, say):
+    """Public sample pages go into search. A person's own file never does."""
+    text = folder(run_id) / "rescued-text.json"
+    if not text.exists():
+        return
+    try:
+        added = search.add(run_id, file, receipt["sha256"], json.loads(text.read_text()))
+        say(f"Added {added} page{'s' if added != 1 else ''} to search.")
+    except (search.SearchError, httpx.HTTPError, OSError, ValueError, KeyError) as e:
+        say(f"Not added to search: {e} The stamp is not affected.")
 
 
 def tidy():

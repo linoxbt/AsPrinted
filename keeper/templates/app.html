@@ -9,6 +9,7 @@
   ("box", "/app/box", "Box", '<path d="M2 5l6-3 6 3v6l-6 3-6-3z"/><path d="M2 5l6 3 6-3M8 8v6"/>'),
   ("score", "/app/score", "Score new files", '<path d="M3 3.5h10v9H3z"/><path d="M5.5 8l1.5 1.5 3-3"/>'),
   ("runs", "/app/runs", "Runs", '<path d="M3 4h10M3 8h10M3 12h10"/><circle cx="1" cy="4" r=".4"/><circle cx="1" cy="8" r=".4"/><circle cx="1" cy="12" r=".4"/>'),
+  ("search", "/app/search", "Search", '<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3.5 3.5"/>'),
   ("proof", "/app/proof", "Proof", '<path d="M3 8.5l3 3 7-7"/>'),
   ("how", "/app/how", "How it checks", '<path d="M8 1.5v13M1.5 8h13"/><circle cx="8" cy="8" r="4"/>'),
 ]|rejectattr("0", "in", (["how"] if quiet else []) + ([] if private else ["box", "score"]))|list -%}

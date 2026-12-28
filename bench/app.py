@@ -2,8 +2,10 @@
 
 Only the keeper can reach it, through a service grant. Every reply is JSON or one file from a fixed list.
 """
+import json
 import re
 import secrets
+import subprocess
 import threading
 from pathlib import Path
 
@@ -25,7 +27,9 @@ FILES = {
     "receipt.json": ("receipt.json", "application/json"),
     "plain-page1.png": ("plain.pdf", "image/png"),
     "rescued-page1.png": ("rescued.pdf", "image/png"),
+    "rescued-text.json": ("rescued.pdf", "application/json"),
 }
+TEXT_LIMIT = 90_000  # Pinecone takes up to 100 KB of searchable text per page
 
 app = FastAPI()
 jobs = {}
@@ -135,6 +139,18 @@ def job_status(job_id: str):
     return reply
 
 
+def rescued_text(pdf):
+    """The words on each rescued page, for search. Read here, so the keeper never parses what came from a file."""
+    pages = []
+    for number in range(1, page_count(pdf) + 1):
+        text = subprocess.run(["pdftotext", "-layout", "-f", str(number), "-l", str(number), str(pdf), "-"],
+                              capture_output=True, text=True, timeout=60, check=True).stdout
+        pages.append({"page": number, "text": " ".join(text.split())[:TEXT_LIMIT]})
+    out = pdf.with_name("rescued-text.json")
+    out.write_text(json.dumps(pages))
+    return out
+
+
 @app.get("/job/{job_id}/file/{name}")
 def job_file(job_id: str, name: str):
     state = jobs.get(job_id)
@@ -152,6 +168,8 @@ def job_file(job_id: str, name: str):
         path = page_png(path, number, 100)
     elif name.endswith("-page1.png"):
         path = page_png(path, 1, 100)
+    elif name == "rescued-text.json":
+        path = rescued_text(path)
     download = name.endswith((".pdf", ".odg"))
     return FileResponse(path, media_type=kind, filename=name if download else None,
                         content_disposition_type="attachment" if download else "inline")
