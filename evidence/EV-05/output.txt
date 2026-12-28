@@ -1,7 +1,8 @@
 {
  "connections": [],
  "restricted": [
+  "anthropic",
   "box"
  ]
 }
-RESULT 0 connectors allowed on a fresh fork, while the keeper has 1
+RESULT 0 connectors allowed on a fresh fork, while the keeper has 2
