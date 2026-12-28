@@ -145,7 +145,7 @@ def repair(job, plans=(), tries=40):
                 if candidate["rank"] > best["rank"] + 1e-3:
                     best, improved = candidate, True
     best = passing or best
-    receipt["tries"] = count
+    receipt["tries"] += count  # a second round, with the model's plans, adds to the first
     if best["rank"] <= job["before"]["rank"]:
         shutil.copy(job["plain_pdf"], out / "rescued.pdf")
         shutil.copy(soffice(job["fodg"], "odg", work), out / "rescued.odg")
@@ -162,7 +162,10 @@ def repair(job, plans=(), tries=40):
 
 def rescue(pub, out, plans=(), tries=40):
     job = look(pub, out)
-    return job["receipt"] if job["done"] else repair(job, plans, tries)
+    receipt = job["receipt"] if job["done"] else repair(job, plans, tries)
+    # The bench keeps its work folder for a second round; its fork is destroyed afterwards anyway.
+    shutil.rmtree(Path(out) / "work", ignore_errors=True)
+    return receipt
 
 
 def public(m):
@@ -173,7 +176,6 @@ def finish(receipt, out, started, verdict, why):
     receipt.update(stamp=verdict, why=why, seconds=round(time.time() - started, 1),
                    checked="Page one is compared with the hidden picture. Every page is checked for lost, colliding and covered words.")
     (out / "receipt.json").write_text(json.dumps(receipt, indent=2))
-    shutil.rmtree(out / "work", ignore_errors=True)
     return receipt
 
 

@@ -1,13 +1,16 @@
 """One file's trip through a fresh bench: fork, look, repair, collect, destroy."""
+import json
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
 import httpx
 
-from . import forks
+from . import forks, suggest
 
-DEADLINE_S = 300
+DEADLINE_S = 600  # room for a second round with the model's plans
+PLANS = Path.home() / "data" / "plans"  # the model's plans for each file fingerprint, so a sample is asked once
 COLLECT = ("receipt.json", "rescued.pdf", "rescued.odg", "hidden-picture.png", "plain-page1.png", "rescued-page1.png")
 
 
@@ -96,6 +99,37 @@ def plain(pub, out, say=print):
             keep_awake(False)
 
 
+def model_plans(bench, job, state, say):
+    """The built-in search ended in Needs your eyes. Ask the model for fonts and widths and start one more round.
+    Returns True when a second round started. Any failure leaves the stamp as the built-in search left it."""
+    receipt = state["receipt"]
+    saved = PLANS / f"{receipt['sha256']}.json"
+    try:
+        if saved.exists():
+            plans = json.loads(saved.read_text())["plans"]
+            say(f"The built-in search did not pass. Using the {len(plans)} plans the model gave for this file before.")
+        else:
+            say("The built-in search did not pass. Asking the model for fonts and widths.")
+            with tempfile.TemporaryDirectory() as folder:
+                pictures = Path(folder)
+                for name in ("hidden-picture.png", "plain-page1.png"):
+                    got = bench.get(f"/job/{job}/file/{name}")
+                    got.raise_for_status()
+                    (pictures / name).write_bytes(got.content)
+                plans, used = suggest.ask(pictures / "hidden-picture.png", pictures / "plain-page1.png", receipt,
+                                          state["choices"])
+            PLANS.mkdir(parents=True, exist_ok=True)
+            saved.write_text(json.dumps({"model": suggest.MODEL, "plans": plans, "usage": used}))
+            say(f"The model suggested {len(plans)} plans.")
+        if not plans:
+            return False
+        bench.post(f"/repair/{job}", json={"plans": plans, "tries": 24}).raise_for_status()
+        return True
+    except (suggest.SuggestError, httpx.HTTPError, KeyError, ValueError) as e:
+        say(f"No model suggestions: {e} The stamp stays as the built-in search left it.")
+        return False
+
+
 def rescue(pub, out, say=print, plans=(), tries=24):
     """The keeper only passes the file's bytes along. It never opens them."""
     pub, out, started = Path(pub), Path(out), time.time()
@@ -123,6 +157,9 @@ def rescue(pub, out, say=print, plans=(), tries=24):
             if state["status"] == "looked":
                 bench.post(f"/repair/{job}", json={"plans": list(plans), "tries": tries}).raise_for_status()
                 state = follow({"done", "failed"})
+                if state["status"] == "done" and state["receipt"].get("stamp") == "Needs your eyes" \
+                        and state["receipt"].get("missing_fonts") and model_plans(bench, job, state, say):
+                    state = follow({"done", "failed"})
             if state["status"] == "failed":
                 raise JobError(state["lines"][-1])
             out.mkdir(parents=True, exist_ok=True)

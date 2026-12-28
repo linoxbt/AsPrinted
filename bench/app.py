@@ -11,6 +11,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 
 from engine.render import page_count, page_png, soffice
+from engine.repair import installed_fonts
 from engine.run import look, repair
 
 MAX_BYTES = 25 * 1024 * 1024
@@ -57,7 +58,14 @@ def do_plain(state):
 
 def do_repair(state):
     repair(state["job"], state["plans"], state["tries"])
+    state["rounds"] = state.get("rounds", 0) + 1
     state["status"] = "done"
+
+
+def second_round(state):
+    """One more round is allowed only after the built-in search ended in Needs your eyes, and only with plans."""
+    receipt = state.get("job", {}).get("receipt", {})
+    return state["status"] == "done" and state.get("rounds") == 1 and receipt.get("stamp") == "Needs your eyes"
 
 
 @app.get("/healthz")
@@ -98,12 +106,17 @@ async def start_repair(job_id: str, request: Request):
     state = jobs.get(job_id)
     if state is None:
         raise HTTPException(404, "No such job on this bench.")
-    if state["status"] != "looked":
+    again = second_round(state)
+    if state["status"] != "looked" and not again:
         raise HTTPException(409, f"This job is {state['status']}, so there is nothing to repair.")
     body = await request.json()
     plans, tries = body.get("plans", []), body.get("tries", 24)
     if not isinstance(plans, list) or not isinstance(tries, int) or not 2 <= tries <= MAX_TRIES:
         raise HTTPException(400, f"Send plans as a list and tries as a whole number from 2 to {MAX_TRIES}.")
+    if again and not plans:
+        raise HTTPException(400, "A second round needs at least one plan. The built-in search has already run.")
+    if again:
+        state["lines"].append(f"Trying again with {len(plans[:4])} suggested plans.")
     state.update(status="repairing", plans=plans[:4], tries=tries)  # valid_plan() checks each plan inside repair()
     threading.Thread(target=run, args=(job_id, do_repair), daemon=True).start()
     return {"id": job_id}
@@ -117,6 +130,8 @@ def job_status(job_id: str):
     reply = {"status": state["status"], "lines": state["lines"], "pages": state.get("pages")}
     if "job" in state:
         reply["receipt"] = state["job"]["receipt"]
+    if state["status"] == "done" and "job" in state:
+        reply["choices"] = {"fonts": sorted(installed_fonts()), "widths": [w for w in range(60, 131, 5)]}
     return reply
 
 

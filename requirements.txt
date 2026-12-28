@@ -4,3 +4,4 @@ numpy>=2
 lxml>=6
 fastapi>=0.115
 uvicorn>=0.30
+anthropic>=2.25

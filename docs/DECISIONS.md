@@ -217,3 +217,26 @@ LibreOffice puts the whole story into every linked text box. Splitting it back t
   ```
 
 - Every proof that runs the repair was recorded again on the Sprite after this: EV-01, EV-03, EV-06 to EV-12 and EV-15.
+
+## 2026-12-28: Model suggestions, called only when the built-in search fails
+
+- The keeper calls Claude (`claude-opus-5-6`) through Fly's Anthropic connector, which only Sprites named `keeper...`
+  may use. No key is on any Sprite. Forks are named `bench-job-...`, so they cannot reach it.
+- It is asked only when the built-in search ended in Needs your eyes and the file uses fonts that are not installed.
+  It sees the picture saved inside the file and the plain page, never the `.pub` file. Its answer is limited by a
+  schema to the missing font names, the bench's installed fonts and widths from 60 to 130 in steps of 5. The bench
+  checks every plan again with `valid_plan()` and runs one more round. `engine/stamp.py` decides the stamp.
+- Its plans are kept per file fingerprint in `~/data/plans`, so a sample run again does not call it again.
+- The bench allows that one second round and no more, and only with plans. Saved as checkpoint v5:
+
+  ```
+  fly sprites file push -s bench-template -p bench/app.py /home/sprite/asprinted/bench/app.py
+  fly sprites file push -s bench-template -p engine/run.py /home/sprite/asprinted/engine/run.py
+  fly sprites exec -s bench-template -- sprite-env services restart bench
+  fly sprites checkpoint create -s bench-template --comment "bench allows one second round with plans after Needs your eyes"
+  ```
+
+- First test on the keeper, on the file kept off the page that the built-in search leaves at a match of 0.69: the
+  model gave 4 plans, which scored 0.687, 0.687, 0.584 and 0.481. None beat the built-in search, so the stamp stayed
+  Needs your eyes. The call used 2,204 input and 658 output tokens. On the newsletter the built-in search passes, so
+  the model is never called there and the result is the same as without it.
