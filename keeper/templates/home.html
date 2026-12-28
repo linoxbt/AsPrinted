@@ -69,6 +69,33 @@
     {% endif %}
   </section>
 
+  {% if not quiet and latest and "hidden-picture.png" in latest.files and "plain-page1.png" in latest.files %}
+  {% set after = "rescued-page1.png" if "rescued-page1.png" in latest.files else "plain-page1.png" %}
+  <section class="block" id="compare" aria-labelledby="compare-title">
+    <div class="block-head">
+      <div>
+        <p class="eyebrow">Side by side</p>
+        <h2 id="compare-title">The picture in the file, the plain page, the repaired page.</h2>
+      </div>
+      <p class="side">From the newest run, {{ latest.file }}. Publisher saved the first picture when the file was last saved. The other two came out of the check.</p>
+    </div>
+    <div class="compare">
+      <figure>
+        <div class="crop crop-small"><img class="compare-key" src="/runs/{{ latest.id }}/hidden-picture.png" alt="The small picture of page one that Publisher saved inside {{ latest.file }}"></div>
+        <figcaption class="mono">Saved inside the file</figcaption>
+      </figure>
+      <figure>
+        <div class="crop crop-small"><img src="/runs/{{ latest.id }}/plain-page1.png" alt="Page one of {{ latest.file }} as LibreOffice converts it, with no repair"></div>
+        <figcaption class="mono">Plain conversion{% if latest.receipt and latest.receipt.before %}, match {{ "%.3f"|format(latest.receipt.before.page_one.score) }}{% endif %}</figcaption>
+      </figure>
+      <figure>
+        <div class="crop crop-small"><img src="/runs/{{ latest.id }}/{{ after }}" alt="Page one of {{ latest.file }} after the repair"></div>
+        <figcaption class="mono">{{ "After the repair" if after == "rescued-page1.png" else "No repair was kept" }}{% if latest.receipt and latest.receipt.after %}, match {{ "%.3f"|format(latest.receipt.after.page_one.score) }}{% endif %}</figcaption>
+      </figure>
+    </div>
+  </section>
+  {% endif %}
+
   <ul class="facts mono" aria-label="Rules every run follows">
     <li>One file per fresh computer</li>
     <li>No internet while it checks</li>

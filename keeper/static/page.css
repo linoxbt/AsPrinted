@@ -144,6 +144,14 @@ img { max-width: 100%; }
 .trio > div { padding: 2rem 2.5rem 2.75rem; border-right: 1px solid var(--line); }
 .trio > div:last-child { border-right: 0; }
 
+/* Three pages from one run, side by side. */
+.compare { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+.compare figure { padding: 2rem 2rem 2.25rem; border-right: 1px solid var(--line); }
+.compare figure:last-child { border-right: 0; }
+.compare img { width: 100%; height: auto; display: block; background: #fff; }
+.compare-key { image-rendering: pixelated; }
+.compare figcaption { margin-top: 0.9rem; font-size: 0.75rem; color: var(--soft); }
+
 /* The answer key: dot print on the left, words on the right. */
 .about { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); background: var(--cell); }
 .about-art { display: grid; place-items: center; padding: 3rem 2.5rem; border-right: 1px solid var(--line); }
@@ -532,7 +540,8 @@ figure > figcaption { padding: 0 14px; margin-top: 0.4rem; font-size: 0.75rem; c
   .claim-mark { flex-direction: row; align-items: center; flex-wrap: wrap; }
   .bar-in { grid-template-columns: 1fr auto; }
   .block-head { flex-direction: column; align-items: flex-start; padding: 0 1.5rem 2.25rem; }
-  .bento, .trio, .steps { grid-template-columns: 1fr; }
+  .bento, .trio, .steps, .compare { grid-template-columns: 1fr; }
+  .compare figure { border-right: 0; border-bottom: 1px solid var(--line); }
   .cell, .cell-wide, .cell-tall { grid-column: auto; grid-row: auto; border-right: 0; }
   .cell-wide { flex-direction: column; align-items: flex-start; }
   .art { width: 70%; max-width: 16rem; }
