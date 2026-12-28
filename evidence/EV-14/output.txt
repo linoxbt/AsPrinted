@@ -1,0 +1,19 @@
+limits.json sha256 a130bb219d34b6ed87339edbc8e139523b1a14db2ed2764568825ad06cde58b6, scores locked before the first stamp.
+govdocs1-923566.pub                        person: good  stamp: Needs your eyes
+libreoffice-fdo59355-1.pub                 person: bad   stamp: Needs your eyes
+pubsmith-group__rotated.pub                person: good  stamp: Needs your eyes
+pubsmith-pages__landscape.pub              person: bad   stamp: Needs your eyes
+pubsmith-pages__two.pub                    person: bad   stamp: Needs your eyes
+pubsmith-picture__border.pub               person: good  stamp: Needs your eyes
+pubsmith-table__3x2.pub                    person: bad   stamp: Needs your eyes
+pubsmith-text__align-justify.pub           person: bad   stamp: Needs your eyes
+pubsmith-text__bullets.pub                 person: bad   stamp: Needs your eyes
+pubsmith-text__font-ArialBlack.pub         person: bad   stamp: Needs your eyes
+pubsmith-text__font-CourierNew.pub         person: good  stamp: Needs your eyes
+pubsmith-text__font-TimesNewRoman.pub      person: good  stamp: Needs your eyes
+pubsmith-text__rotated-270.pub             person: good  stamp: Needs your eyes
+pubsmith-text__size-72.pub                 person: good  stamp: Needs your eyes
+pubsmith-text__text-longer.pub             person: bad   stamp: Needs your eyes
+pubsmith-wordart__arch.pub                 person: bad   stamp: Needs your eyes
+pubsmith-wordart__circle.pub               person: bad   stamp: Needs your eyes
+RESULT 0 bad pages stamped Verified, out of 10 bad and 7 good. Good: 0 Verified, 0 Repaired, 7 Needs your eyes. Bad: 0 Repaired, 10 Needs your eyes. 0 got no stamp.

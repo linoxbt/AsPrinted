@@ -1,0 +1,178 @@
+[
+ {
+  "file": "govdocs1-923566.pub",
+  "sha256": "7ba83938c1c18705fbf24257fc157b89a96d51cd1d715d379f84c45b46d21db5",
+  "person": "good",
+  "stamp": "Needs your eyes",
+  "why": [
+   "53 of 2186 stored words are missing, such as 1064, 1065, 566, 717."
+  ]
+ },
+ {
+  "file": "libreoffice-fdo59355-1.pub",
+  "sha256": "79f9a8d99ed18faa174fa7200dbe91627015e2b77439a20421119abc128d62f7",
+  "person": "bad",
+  "stamp": "Needs your eyes",
+  "why": [
+   "This file has no hidden picture to check against."
+  ]
+ },
+ {
+  "file": "pubsmith-group__rotated.pub",
+  "sha256": "aea7f79db246dd5c34269108b1dab8b29c5541c6b1c4523d80b0d3630b160ce6",
+  "person": "good",
+  "stamp": "Needs your eyes",
+  "why": [
+   "The text stored in the file could not be read, so lost words can't be ruled out.",
+   "No repair scored higher than the plain conversion."
+  ]
+ },
+ {
+  "file": "pubsmith-pages__landscape.pub",
+  "sha256": "22ad856c3b61fc601b1895bb72c8e921ed0330bb553ab6c8a720b599c15aac3d",
+  "person": "bad",
+  "stamp": "Needs your eyes",
+  "why": [
+   "The text stored in the file could not be read, so lost words can't be ruled out.",
+   "No repair scored higher than the plain conversion."
+  ]
+ },
+ {
+  "file": "pubsmith-pages__two.pub",
+  "sha256": "815fad77c79fa4f88fbde52b4001bc5ef2097d5f4751965518447122ae03ef5f",
+  "person": "bad",
+  "stamp": "Needs your eyes",
+  "why": [
+   "The text stored in the file could not be read, so lost words can't be ruled out.",
+   "No repair scored higher than the plain conversion."
+  ]
+ },
+ {
+  "file": "pubsmith-picture__border.pub",
+  "sha256": "97907db68b160cd9d9c87eb31f39ad1474cb9d524df6988d51cac82c3a6adb9f",
+  "person": "good",
+  "stamp": "Needs your eyes",
+  "why": [
+   "The text stored in the file could not be read, so lost words can't be ruled out.",
+   "No repair scored higher than the plain conversion."
+  ]
+ },
+ {
+  "file": "pubsmith-table__3x2.pub",
+  "sha256": "12c45cd9057553f748d0cf23ab5348d901be294b1d6e790eb80c3331d57d2616",
+  "person": "bad",
+  "stamp": "Needs your eyes",
+  "why": [
+   "The hidden picture is almost blank, so a match proves nothing.",
+   "Picture match 0.0 is under 0.84.",
+   "One area of page one matches only None.",
+   "No repair scored higher than the plain conversion."
+  ]
+ },
+ {
+  "file": "pubsmith-text__align-justify.pub",
+  "sha256": "c5442fe547575f882d51809a315a6916a7233895cafe849e20e09e8e9409b739",
+  "person": "bad",
+  "stamp": "Needs your eyes",
+  "why": [
+   "The hidden picture is almost blank, so a match proves nothing.",
+   "One area of page one matches only None."
+  ]
+ },
+ {
+  "file": "pubsmith-text__bullets.pub",
+  "sha256": "51df14aa94d640932656bc49a3f645b97333ba811467761e31226ec1547011f5",
+  "person": "bad",
+  "stamp": "Needs your eyes",
+  "why": [
+   "The hidden picture is almost blank, so a match proves nothing.",
+   "One area of page one matches only None."
+  ]
+ },
+ {
+  "file": "pubsmith-text__font-ArialBlack.pub",
+  "sha256": "024b15dc2154c4779796e0ea748fdff763bf065f1750cd938eeb07312461e42f",
+  "person": "bad",
+  "stamp": "Needs your eyes",
+  "why": [
+   "The hidden picture is almost blank, so a match proves nothing.",
+   "Picture match 0.591 is under 0.84."
+  ]
+ },
+ {
+  "file": "pubsmith-text__font-CourierNew.pub",
+  "sha256": "d8f715a6f23a8bf396ccb65da270c62e52a23fc1f26465421d0c413d730010a2",
+  "person": "good",
+  "stamp": "Needs your eyes",
+  "why": [
+   "The hidden picture is almost blank, so a match proves nothing.",
+   "One area of page one matches only None.",
+   "No repair scored higher than the plain conversion."
+  ]
+ },
+ {
+  "file": "pubsmith-text__font-TimesNewRoman.pub",
+  "sha256": "5bd50ace94c87c2962ce97221fffb5ebfcd2c56f46808e3aa275fbcd4b06b77d",
+  "person": "good",
+  "stamp": "Needs your eyes",
+  "why": [
+   "The hidden picture is almost blank, so a match proves nothing.",
+   "Picture match 0.646 is under 0.84.",
+   "One area of page one matches only None."
+  ]
+ },
+ {
+  "file": "pubsmith-text__rotated-270.pub",
+  "sha256": "ceae546e1c875acf4349a577263e76242ec76805d08211dc6c550f2a0f84427f",
+  "person": "good",
+  "stamp": "Needs your eyes",
+  "why": [
+   "The hidden picture is almost blank, so a match proves nothing.",
+   "One area of page one matches only None."
+  ]
+ },
+ {
+  "file": "pubsmith-text__size-72.pub",
+  "sha256": "7967783a2a96012febe6b9a7c7222c4c24bca1f02170bdc56f9485617ea7ecfe",
+  "person": "good",
+  "stamp": "Needs your eyes",
+  "why": [
+   "The hidden picture is almost blank, so a match proves nothing.",
+   "Picture match 0.366 is under 0.84.",
+   "One area of page one matches only 0.0."
+  ]
+ },
+ {
+  "file": "pubsmith-text__text-longer.pub",
+  "sha256": "7fe759e9f7d513e01332717020ca662338bce1251a2d16f28e155c484b96afe9",
+  "person": "bad",
+  "stamp": "Needs your eyes",
+  "why": [
+   "The hidden picture is almost blank, so a match proves nothing."
+  ]
+ },
+ {
+  "file": "pubsmith-wordart__arch.pub",
+  "sha256": "dc22fb9983e9119c9969e37dd5ba3d19fb63fa489c8ffeec4e38ea921a41904b",
+  "person": "bad",
+  "stamp": "Needs your eyes",
+  "why": [
+   "Picture match 0.0 is under 0.84.",
+   "One area of page one matches only 0.0.",
+   "The text stored in the file could not be read, so lost words can't be ruled out.",
+   "No repair scored higher than the plain conversion."
+  ]
+ },
+ {
+  "file": "pubsmith-wordart__circle.pub",
+  "sha256": "bc145b67097b5d9d42f0f5c838d68f2d88130267b51031bdeacd4cb9d0590eeb",
+  "person": "bad",
+  "stamp": "Needs your eyes",
+  "why": [
+   "Picture match 0.0 is under 0.84.",
+   "One area of page one matches only 0.0.",
+   "The text stored in the file could not be read, so lost words can't be ruled out.",
+   "No repair scored higher than the plain conversion."
+  ]
+ }
+]
