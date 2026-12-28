@@ -160,6 +160,6 @@ LibreOffice puts the whole story into every linked text box. Splitting it back t
 - Lino chose to keep the saved picture and saved words out of public view until the entry is submitted. `QUIET` in
   `keeper/web.py` does that on the public address only. Held-back lines on the proof page are counted, not dropped
   silently. Set it to False on 1 January.
-- 2026-12-28 21:47 UTC to the next morning: the Box connector's sign-in had run out and Fly's gateway answered
-  `oauth_unreachable`. It came back without a reconnect. The Box page now says when this happens and links to the
+- The Box connector's token ran out at 21:47 UTC on 27 December. On 28 December the gateway answered
+  `oauth_unreachable` for several minutes, then worked again without a reconnect. The Box page now says when this happens and links to the
   connector in the Fly dashboard.
