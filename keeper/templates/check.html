@@ -1,7 +1,7 @@
 {% extends "app.html" %}
 {% from "macros.html" import stamp_class %}
 {% block title %}Stamp a file: AsPrinted{% endblock %}
-{% block scripts %}<script src="/static/page.js" defer></script>{% endblock %}
+{% block scripts %}{{ super() }}<script src="/static/page.js" defer></script>{% endblock %}
 {% block body %}
   {% with eyebrow="Stamp a file", heading="Watch a real file get stamped.", soft=none,
      lead="Pick one of the public sample files. A fresh computer with no internet checks it while you watch, then it is deleted." %}
