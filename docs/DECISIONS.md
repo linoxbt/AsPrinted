@@ -249,3 +249,6 @@ LibreOffice puts the whole story into every linked text box. Splitting it back t
 - The pattern now needs the key ID to stand alone, with no base64 letters just before or after it. A real key ID
   in a config file, an environment variable or quotes still matches; this was tested both ways. The failed run is
   kept in `evidence/EV-02/history.jsonl`.
+- Lino chose to keep the model step after that result. It costs about 2 cents per stuck file, runs only after the
+  built-in search fails, and cannot change a stamp by itself. The step 5 gate holds: EV-11 passes on the Sprite, and
+  on the newsletter the result is the same with and without the model.
