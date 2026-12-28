@@ -1,14 +1,14 @@
 {
   "id": "EV-05",
   "passed": true,
-  "result": "0 connectors allowed on a fresh fork, while the keeper has 2",
+  "result": "0 connectors allowed on a fresh fork, while the keeper has 3",
   "command": "python scripts/keeper_proofs.py EV-05",
   "exit_code": 0,
   "where": "sprite",
   "machine": "keeper",
-  "utc": "2026-12-28 15:48",
-  "seconds": 6.4,
-  "commit": "748531b",
+  "utc": "2026-12-28 21:47",
+  "seconds": 6.5,
+  "commit": "7bc57ad",
   "uncommitted_changes": false,
   "files": {}
 }

@@ -1,0 +1,5 @@
+Run 1e34ada557e6 done | Try 1 passes every check, so the search stops here. Added 4 pages to search.
+page 1: searched "share internet during getting times" -> place 1
+page 4: searched "questions mailed received since edition" -> place 1
+2 of 4 pages were not searched: every longer word on them is also on another page.
+RESULT 2 of 2 pages of SampleNewsletter.pub found in the top 3 by their own words, searched signed out (2 pages have no words of their own)

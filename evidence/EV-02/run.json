@@ -1,14 +1,14 @@
 {
   "id": "EV-02",
   "passed": true,
-  "result": "Box answered 200 through the connector. 0 secrets found in 61,117 files, apart from 20 example keys in software that came with the Sprite image",
+  "result": "Box answered 200 through the connector. 0 secrets found in 61,232 files, apart from 20 example keys in software that came with the Sprite image",
   "command": "python scripts/keeper_proofs.py EV-02",
   "exit_code": 0,
   "where": "sprite",
   "machine": "keeper",
-  "utc": "2026-12-28 15:53",
-  "seconds": 295.7,
-  "commit": "7eef1f6",
+  "utc": "2026-12-28 21:52",
+  "seconds": 198.7,
+  "commit": "7bc57ad",
   "uncommitted_changes": false,
   "files": {}
 }

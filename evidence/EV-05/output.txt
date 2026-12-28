@@ -2,7 +2,8 @@
  "connections": [],
  "restricted": [
   "anthropic",
-  "box"
+  "box",
+  "pinecone"
  ]
 }
-RESULT 0 connectors allowed on a fresh fork, while the keeper has 2
+RESULT 0 connectors allowed on a fresh fork, while the keeper has 3
