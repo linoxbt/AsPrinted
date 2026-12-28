@@ -25,9 +25,13 @@ def stranger():
 def ev01():
     with stranger() as web:
         reply = web.get("/")
+        tool = web.get("/app")
     exposure = json.loads(subprocess.run(["sprite-env", "discover"], capture_output=True, text=True, timeout=30).stdout)["sprite"]["services"]["http"]["exposure"]
-    ok = reply.status_code == 200 and "Stamp this file" in reply.text
+    # The landing page has to load and link to the app, and the app has to load with its button.
+    ok = (reply.status_code == 200 and 'href="/app"' in reply.text
+          and tool.status_code == 200 and "Stamp this file" in tool.text)
     print(f"GET {reply.url} with no cookies: HTTP {reply.status_code}, {len(reply.content):,} bytes")
+    print(f"GET {tool.url} with no cookies: HTTP {tool.status_code}, {len(tool.content):,} bytes")
     print("Location header:", reply.headers.get("location", "none"))
     print("Service exposure:", exposure)
     print("RESULT", f"Page loaded with no sign-in: HTTP {reply.status_code} from {reply.url.host}" if ok
