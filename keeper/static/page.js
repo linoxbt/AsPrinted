@@ -1,4 +1,4 @@
-// Starts a run on the public sample, then asks the keeper for its progress every two seconds.
+// Starts a run on a public sample, then asks the keeper for its progress every two seconds.
 const $ = (id) => document.getElementById(id);
 const CLASS = { "Verified": "verified", "Repaired": "repaired" };
 let shown = null;
@@ -49,6 +49,21 @@ function stamp(word, pressed) {
   return s;
 }
 
+function status(word) {
+  $("status").textContent = word;
+  $("status").classList.toggle("running", word === "checking" || word === "waiting");
+}
+
+function clear() {
+  $("result").hidden = true;
+  $("info-none").hidden = false;
+  $("page").hidden = true;
+  $("empty").hidden = false;
+  $("stamp-spot").replaceChildren();
+  $("page-caption").textContent = "";
+  $("lines").replaceChildren();
+}
+
 function result(run, fresh) {
   const r = run.receipt;
   const base = `/runs/${run.id}/`;
@@ -60,22 +75,26 @@ function result(run, fresh) {
   $("stamp-spot").replaceChildren(stamp(r.stamp, fresh));
   $("page-caption").textContent = `${run.file}, page one${after ? " after repair" : ""}`;
 
+  const tag = document.createElement("span");
+  tag.className = `tag ${CLASS[r.stamp] || "eyes"}`;
+  tag.textContent = r.stamp;
+  $("stamp-tag").replaceChildren(tag);
+
   const body = $("numbers").tBodies[0];
   body.replaceChildren();
   const b = r.before;
   if (b && b.page_one) {
-    const a = after || null;
-    const pair = (f) => a ? [f(b), f(a)] : [f(b)];
-    body.append(row("Match with the saved picture", ...pair((m) => m.page_one.score.toFixed(3))));
-    body.append(row("Words on top of other words", ...pair((m) => `${m.collision_pct.toFixed(1)}%`)));
-    body.append(row("Words behind a picture", ...pair((m) => `${m.covered_pct.toFixed(1)}%`)));
-    body.append(row("Saved words missing", ...pair(words)));
+    const pair = (f) => after ? [f(b), f(after)] : [f(b)];
+    body.append(row("Picture match", ...pair((m) => m.page_one.score.toFixed(3))));
+    body.append(row("Words on top", ...pair((m) => `${m.collision_pct.toFixed(1)}%`)));
+    body.append(row("Behind a picture", ...pair((m) => `${m.covered_pct.toFixed(1)}%`)));
+    body.append(row("Words missing", ...pair(words)));
   }
   $("after-head").hidden = !after;
   $("numbers").hidden = !(b && b.page_one);
   $("why").replaceChildren(...(r.why || []).map((w) => line(w)));
-  $("facts").textContent = `Checked in ${Math.round(r.seconds)} seconds with LibreOffice ${r.libreoffice}` +
-    (r.tries ? `, ${r.tries} repair tries.` : ", no repair needed.");
+  $("facts").textContent = `${Math.round(r.seconds)} s, LibreOffice ${r.libreoffice}, ` +
+    (r.tries ? `${r.tries} repair tries` : "no repair needed");
 
   const pics = { "hidden-picture": "hidden-picture.png", "plain": "plain-page1.png", "after": "rescued-page1.png" };
   for (const [id, name] of Object.entries(pics)) {
@@ -86,24 +105,29 @@ function result(run, fresh) {
   $("dl-pdf").href = base + "rescued.pdf";
   $("dl-odg").href = base + "rescued.odg";
   $("dl-receipt").href = base + "receipt.json";
-  $("link").href = `/?run=${run.id}#try`;
+  $("link").href = `/?run=${run.id}#checker`;
+  $("info-none").hidden = true;
   $("result").hidden = false;
 }
 
 function draw(run, fresh) {
-  const box = document.querySelector(`input[name="file"][value="${CSS.escape(run.file)}"]`);
-  if (box) box.checked = true;
-  title(run.file);
+  if ([...$("file").options].some((o) => o.value === run.file)) pick(run.file);
+  $("window-title").textContent = run.file;
+  for (const a of document.querySelectorAll("[data-run]")) a.setAttribute("aria-current", String(a.dataset.run === run.id));
   const all = lines(run.lines);
   $("lines").replaceChildren(...all.map((t, i) => line(t, i === all.length - 1 && run.status === "running")));
   if (run.status === "queued") {
+    status("waiting");
     $("slip-head").textContent = run.ahead ? `Waiting. ${run.ahead} ${run.ahead === 1 ? "file is" : "files are"} ahead of this one.` : "Starting";
   } else if (run.status === "running") {
+    status("checking");
     $("slip-head").textContent = `Checking ${run.file}`;
   } else if (run.status === "failed") {
+    status("no stamp");
     $("slip-head").textContent = `${run.file} has no stamp`;
     $("lines").append(line(run.error, true));
   } else {
+    status("done");
     $("slip-head").textContent = `${run.file} is done`;
     result(run, fresh);
   }
@@ -116,10 +140,12 @@ async function follow(id, fresh) {
     const reply = await fetch(`/runs/${id}`);
     if (!reply.ok) {
       $("slip-head").textContent = "This run can't be found. It may be too old to keep.";
+      status("idle");
       break;
     }
     const run = await reply.json();
     seenRunning = seenRunning || run.status !== "done";
+    if (shown !== id) break;
     draw(run, fresh && seenRunning);
     if (run.status === "done" || run.status === "failed") break;
     await new Promise((ok) => setTimeout(ok, 2000));
@@ -127,48 +153,64 @@ async function follow(id, fresh) {
   $("go").disabled = false;
 }
 
+function pick(name) {
+  $("file").value = name;
+  for (const chip of document.querySelectorAll(".chip")) chip.setAttribute("aria-pressed", String(chip.dataset.file === name));
+}
+
+for (const chip of document.querySelectorAll(".chip")) chip.addEventListener("click", () => pick(chip.dataset.file));
+$("file").addEventListener("change", () => pick($("file").value));
+pick($("file").value);
+
+for (const tab of document.querySelectorAll(".tab")) {
+  tab.addEventListener("click", () => {
+    for (const other of document.querySelectorAll(".tab")) {
+      const on = other === tab;
+      other.setAttribute("aria-selected", String(on));
+      $(other.getAttribute("aria-controls")).hidden = !on;
+    }
+  });
+}
+
+for (const a of document.querySelectorAll("[data-run]")) {
+  a.addEventListener("click", (event) => {
+    event.preventDefault();
+    history.replaceState(null, "", `/?run=${a.dataset.run}#checker`);
+    clear();
+    follow(a.dataset.run, false);
+  });
+}
+
 $("start").addEventListener("submit", async (event) => {
   event.preventDefault();
   $("problem").hidden = true;
   $("go").disabled = true;
-  $("result").hidden = true;
-  $("page").hidden = true;
-  $("empty").hidden = false;
-  $("stamp-spot").replaceChildren();
-  $("page-caption").textContent = "";
-  $("lines").replaceChildren();
+  shown = null;
+  clear();
+  $("window-title").textContent = $("file").value;
+  status("waiting");
   $("slip-head").textContent = "Sending the file to the keeper";
+  $("checker").scrollIntoView();
   try {
     const reply = await fetch("/runs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ file: picked() }),
+      body: JSON.stringify({ file: $("file").value }),
     });
     const body = await reply.json();
     if (!reply.ok) throw new Error(body.error);
-    history.replaceState(null, "", `/?run=${body.id}#try`);
+    history.replaceState(null, "", `/?run=${body.id}#checker`);
     follow(body.id, true);
   } catch (error) {
     $("problem").textContent = error.message || "The keeper didn't answer. Check your connection and press the button again.";
     $("problem").hidden = false;
+    $("top").scrollIntoView();
     $("slip-head").textContent = "Nothing running";
+    status("idle");
     $("go").disabled = false;
   }
 });
 
-function picked() {
-  const on = document.querySelector('input[name="file"]:checked');
-  return on ? on.value : "";
-}
-
-function title(name) {
-  $("window-title").textContent = name ? `AsPrinted, ${name}` : "AsPrinted";
-}
-
-for (const input of document.querySelectorAll('input[name="file"]')) {
-  input.addEventListener("change", () => title(picked()));
-}
-title(picked());
-
 const asked = new URLSearchParams(location.search).get("run");
-if (asked && /^[0-9a-f]{12}$/.test(asked)) follow(asked, false);
+const first = asked && /^[0-9a-f]{12}$/.test(asked) ? asked : $("app").dataset.latest;
+if (first) follow(first, false);
