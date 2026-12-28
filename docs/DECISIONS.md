@@ -203,3 +203,17 @@ LibreOffice puts the whole story into every linked text box. Splitting it back t
 - Tested by hand on the keeper before the schedule was turned on. The first run rescued `SampleNewsletter.pub`
   (Repaired, saved to `AsPrinted/Rescued/SampleNewsletter (5)`). The second run found 1 file, rescued before, and
   started nothing.
+
+## 2026-12-28: The repair stops at the first passing try
+
+- `engine/run.py` now stops trying fonts and widths as soon as a try gets Repaired from `engine/stamp.py`. Before, it
+  ran every try and kept the best. The stamp rules and `engine/limits.json` did not change.
+- It was copied onto `bench-template` and saved as checkpoint v4, and `keeper/forks.py` forks from v4:
+
+  ```
+  fly sprites file push -s bench-template -p engine/run.py /home/sprite/asprinted/engine/run.py
+  fly sprites exec -s bench-template -- sprite-env services restart bench
+  fly sprites checkpoint create -s bench-template --comment "bench with the repair loop that stops at the first passing try"
+  ```
+
+- Every proof that runs the repair was recorded again on the Sprite after this: EV-01, EV-03, EV-06 to EV-12 and EV-15.
