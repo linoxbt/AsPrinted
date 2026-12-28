@@ -35,14 +35,25 @@ def wait(client, url, until, started):
 
 def proof(claim, say=print, timeout_s=2700):
     """Run one engine proof on a fresh bench, because only a bench may open a .pub file."""
-    name, made = forks.new_name(), False
+    name, made, started = forks.new_name(), False, time.time()
     keep_awake(True, "60m")
     try:
         made = bool(forks.fork(name))
         say(f"Forked a clean bench for {claim}.")
-        status, output = forks.run_on(name, ["/bin/sh", "-c", f"cd /home/sprite/asprinted && .venv/bin/python scripts/proofs.py {claim}"],
-                                      timeout_s=timeout_s)
-        return {"exit": status, "output": output, "bench": name}
+        # One long exec is refused, so the proof runs in the background on the bench, which holds itself awake,
+        # and the keeper looks in every few seconds.
+        forks.run_on(name, ["/bin/sh", "-c", "sprite-env keep-awake --for 60m; cd /home/sprite/asprinted && "
+                            f"(nohup sh -c '.venv/bin/python scripts/proofs.py {claim} > /tmp/proof.out 2>&1; echo $? > /tmp/proof.exit' "
+                            "< /dev/null > /dev/null 2>&1 &)"])
+        while True:
+            if time.time() - started > timeout_s:
+                raise JobError(f"{claim} took longer than {timeout_s // 60} minutes on the bench.")
+            status, code = forks.run_on(name, ["/bin/sh", "-c", "cat /tmp/proof.exit 2>/dev/null"])
+            if code.strip():
+                break
+            time.sleep(5)
+        _, output = forks.run_on(name, ["cat", "/tmp/proof.out"])
+        return {"exit": int(code.strip()), "output": output, "bench": name}
     finally:
         try:
             if made:

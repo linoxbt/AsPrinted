@@ -1,22 +1,3 @@
-51318.pub                      Repaired         
-60685.pub                      Needs your eyes  Picture match 0.69 is under 0.84.
-LinkAt0And10.pub               Needs your eyes  The hidden picture is almost blank, so a match proves nothing.; Picture match 0.644 is under 0.84.
-LinkAt10.pub                   Needs your eyes  The hidden picture is almost blank, so a match proves nothing.; Picture match 0.714 is under 0.84.; One area of page one matches only None.
-LinkAt10And20And30.pub         Needs your eyes  The hidden picture is almost blank, so a match proves nothing.; Picture match 0.678 is under 0.84.
-LinkAt10And20And30And40.pub    Needs your eyes  The hidden picture is almost blank, so a match proves nothing.; Picture match 0.669 is under 0.84.
-LinkAt10Longer.pub             Needs your eyes  The hidden picture is almost blank, so a match proves nothing.; Picture match 0.714 is under 0.84.; One area of page one matches only None.
-LinkAt20.pub                   Needs your eyes  The hidden picture is almost blank, so a match proves nothing.; Picture match 0.732 is under 0.84.
-Sample.pub                     Verified         
-Sample2.pub                    Verified         
-Sample2000.pub                 Needs your eyes  16 of 100 stored words are missing, such as 2, bottom, left, on.
-Sample2_2010.pub               Verified         
-Sample3.pub                    Verified         
-Sample3_2010.pub               Verified         
-Sample4.pub                    Verified         
-Sample4_2010.pub               Verified         
-Sample98.pub                   Needs your eyes  16 of 100 stored words are missing, such as 2, bottom, left, on.
-SampleBrochure.pub             Needs your eyes  18.0% of words sit behind a picture.
-SampleNewsletter.pub           Repaired         
-Sample_2010.pub                Verified         
-Simple.pub                     Verified         
-RESULT 21 of 21 stamped: 9 Verified, 2 Repaired, 10 Needs your eyes
+# Forked a clean bench for EV-06.
+# Bench destroyed.
+RESULT The bench run stopped before EV-06 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 body={"error":{"code":"timeout_ms_too_large","details":{},"message":"Timeout ms too large.","request_id":null}}
