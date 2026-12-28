@@ -1,14 +1,14 @@
 {
   "id": "EV-03",
   "passed": true,
-  "result": "0 forks before, 1 during (bench-job-1228-132656-e993), 0 after. Stamp: Repaired",
+  "result": "0 forks before, 1 during (bench-job-1228-152006-7b0e), 0 after. Stamp: Repaired",
   "command": "python scripts/keeper_proofs.py EV-03",
   "exit_code": 0,
   "where": "sprite",
   "machine": "keeper",
-  "utc": "2026-12-28 13:26",
-  "seconds": 139.5,
-  "commit": "d030955",
+  "utc": "2026-12-28 15:20",
+  "seconds": 25.3,
+  "commit": "f305333",
   "uncommitted_changes": false,
   "files": {}
 }

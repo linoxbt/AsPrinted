@@ -3,37 +3,15 @@
    98 of 1614 stored words are missing.
    Plain conversion: match 0.772, 42.7% of words on top of words.
    Try 1 of 24, match 0.873.
-   Try 2 of 24, match 0.869.
-   Try 3 of 24, match 0.873.
-   Try 4 of 24, match 0.873.
-   Try 5 of 24, match 0.873.
-   Try 6 of 24, match 0.873.
-   Try 7 of 24, match 0.873.
-   Try 8 of 24, match 0.871.
-   Try 9 of 24, match 0.872.
-   Try 10 of 24, match 0.872.
-   Try 11 of 24, match 0.87.
-   Try 12 of 24, match 0.865.
-   Try 13 of 24, match 0.873.
-   Try 14 of 24, match 0.873.
-   Try 15 of 24, match 0.873.
-   Try 16 of 24, match 0.873.
-   Try 17 of 24, match 0.873.
-   Try 18 of 24, match 0.873.
-   Try 19 of 24, match 0.873.
-   Try 20 of 24, match 0.873.
-   Try 21 of 24, match 0.873.
-   Try 22 of 24, match 0.873.
-   Try 23 of 24, match 0.873.
-   Try 24 of 24, match 0.873.
+   Try 1 passes every check, so the search stops here.
    Stamp: Repaired.
    Bench destroyed.
 {
  "forks_before": [],
  "forks_seen_during": [
-  "bench-job-1228-132656-e993"
+  "bench-job-1228-152006-7b0e"
  ],
  "forks_after": [],
  "stamp": "Repaired"
 }
-RESULT 0 forks before, 1 during (bench-job-1228-132656-e993), 0 after. Stamp: Repaired
+RESULT 0 forks before, 1 during (bench-job-1228-152006-7b0e), 0 after. Stamp: Repaired

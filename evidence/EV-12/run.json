@@ -1,14 +1,14 @@
 {
   "id": "EV-12",
   "passed": true,
-  "result": "Original fingerprint same before and after (dd5ef2205462). Saved 3 files to AsPrinted/Rescued/SampleNewsletter (4). Stamp: Repaired",
+  "result": "Original fingerprint same before and after (dd5ef2205462). Saved 3 files to AsPrinted/Rescued/SampleNewsletter (6). Stamp: Repaired",
   "command": "python scripts/keeper_proofs.py EV-12",
   "exit_code": 0,
   "where": "sprite",
   "machine": "keeper",
-  "utc": "2026-12-28 13:29",
-  "seconds": 138.6,
-  "commit": "d030955",
+  "utc": "2026-12-28 15:20",
+  "seconds": 39.5,
+  "commit": "f305333",
   "uncommitted_changes": false,
   "files": {}
 }
