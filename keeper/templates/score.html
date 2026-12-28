@@ -21,7 +21,7 @@
       <div class="score-head">
         <h2>{{ i.file }}</h2>
         <p class="claim-target">{% if i.meant %}Built to show {{ i.meant }}.{% else %}No note came with this file.{% endif %}
-          {% if i.problem %}LibreOffice made no page for it: {{ i.problem }}{% else %}{{ i.pages }} page{{ "s" if i.pages != 1 }}{% if i.pages > i.shown|length %}, the first {{ i.shown|length }} shown{% endif %}.{% endif %}</p>
+          {% if i.problem %}No page came out. {{ i.problem }}.{% else %}{{ i.pages }} page{{ "s" if i.pages != 1 }}{% if i.pages > i.shown|length %}, the first {{ i.shown|length }} shown{% endif %}.{% endif %}</p>
       </div>
       {% if i.shown %}<div class="score-pages">
         {% for page in i.shown %}<a href="/blind/{{ i.box_id }}/{{ page }}"><img src="/blind/{{ i.box_id }}/{{ page }}" alt="Page {{ loop.index }} of {{ i.file }}, plain conversion" loading="lazy"></a>{% endfor %}
