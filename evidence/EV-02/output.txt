@@ -23,4 +23,4 @@ Inside software that came with the Sprite image (examples in docs and tests):
    /opt/s2-default/lib/node_modules/@earendil-works/pi-coding-agent/node_modules/@aws-sdk/nested-clients/dist-types/submodules/sts/commands/AssumeRoleCommand.d.ts AWS key
    /opt/s2-default/lib/node_modules/@earendil-works/pi-coding-agent/node_modules/@aws-sdk/nested-clients/dist-types/submodules/sts/commands/AssumeRoleWithWebIdentityCommand.d.ts AWS key
    /opt/s2-default/lib/node_modules/@google/gemini-cli/bundle/tree-sitter-bash-LMFXTVOP.js AWS key
-RESULT Box answered 200 through the connector. 0 secrets found in 50,153 files, apart from 21 example keys in software that came with the Sprite image
+RESULT Box answered 200 through the connector. 0 secrets found in 51,343 files, apart from 21 example keys in software that came with the Sprite image

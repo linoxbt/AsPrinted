@@ -1,3 +1,3 @@
 # Forked a clean bench for EV-08.
 # Bench destroyed.
-RESULT The bench run stopped before EV-08 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 body={"error":{"code":"timeout_ms_too_large","details":{},"message":"Timeout ms too large.","request_id":null}}
+RESULT Lost words 98 to 0 of 1,614

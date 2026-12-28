@@ -29,7 +29,7 @@
    Try 24 of 24, match 0.873.
    Stamp: Repaired.
    Bench destroyed.
-   Saved 3 files to AsPrinted/Rescued/SampleNewsletter (2).
+   Saved 3 files to AsPrinted/Rescued/SampleNewsletter (4).
 {
  "original": {
   "before": {
@@ -45,7 +45,7 @@
    "version": "2979632391946"
   }
  },
- "saved_to": "AsPrinted/Rescued/SampleNewsletter (2)",
+ "saved_to": "AsPrinted/Rescued/SampleNewsletter (4)",
  "saved": [
   "SampleNewsletter.pdf (309,946 bytes)",
   "SampleNewsletter.odg (182,975 bytes)",
@@ -53,4 +53,4 @@
  ],
  "stamp": "Repaired"
 }
-RESULT Original fingerprint same before and after (dd5ef2205462). Saved 3 files to AsPrinted/Rescued/SampleNewsletter (2). Stamp: Repaired
+RESULT Original fingerprint same before and after (dd5ef2205462). Saved 3 files to AsPrinted/Rescued/SampleNewsletter (4). Stamp: Repaired

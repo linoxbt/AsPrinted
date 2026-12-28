@@ -1,3 +1,5 @@
 # Forked a clean bench for EV-10.
 # Bench destroyed.
-RESULT The bench run stopped before EV-10 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 body={"error":{"code":"timeout_ms_too_large","details":{},"message":"Timeout ms too large.","request_id":null}}
+Sample98.pub Needs your eyes ['16 of 100 stored words are missing, such as 2, bottom, left, on.', 'No repair scored higher than the plain conversion.']
+Sample2000.pub Needs your eyes ['16 of 100 stored words are missing, such as 2, bottom, left, on.', 'No repair scored higher than the plain conversion.']
+RESULT Sample98.pub: 16 words missing, Needs your eyes; Sample2000.pub: 16 words missing, Needs your eyes

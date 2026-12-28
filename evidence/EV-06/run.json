@@ -1,14 +1,14 @@
 {
   "id": "EV-06",
-  "passed": false,
-  "result": "The bench run stopped before EV-06 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 body={\"error\":{\"code\":\"timeout_ms_too_large\",\"details\":{},\"message\":\"Timeout ms too large.\",\"request_id\":null}}",
+  "passed": true,
+  "result": "21 of 21 stamped: 9 Verified, 2 Repaired, 10 Needs your eyes",
   "command": "python scripts/on_bench.py EV-06",
-  "exit_code": 1,
+  "exit_code": 0,
   "where": "sprite",
   "machine": "keeper",
-  "utc": "2026-12-28 13:10",
-  "seconds": 15.1,
-  "commit": "141fef6",
+  "utc": "2026-12-28 13:19",
+  "seconds": 445.3,
+  "commit": "d030955",
   "uncommitted_changes": false,
   "files": {}
 }
