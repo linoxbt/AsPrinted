@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "app.html" %}
 {% from "macros.html" import stamp_class %}
 {% block title %}How it checks: AsPrinted{% endblock %}
 {% block body %}
@@ -22,7 +22,7 @@
         <div class="cell-text">
           <h3>The saved picture.<br>Page one, as it looked.</h3>
           <p>Publisher kept a small picture of page one inside the file. AsPrinted compares it with the converted page, area by area.</p>
-          <a class="btn btn-dark btn-small" href="/check">See it in a run</a>
+          <a class="btn btn-dark btn-small" href="/app">See it in a run</a>
         </div>
       </div>
       <div class="cell cell-tall">
@@ -81,7 +81,7 @@
       <h2 id="about-title">Publisher left this picture inside the file.</h2>
       <p>This is the saved picture from the sample newsletter, 97 by 138 pixels. It is small, but it shows where every
         heading, picture and column belongs. A converted page that drifts from it gets caught.</p>
-      <a class="btn btn-light" href="/check">See the newsletter checked</a>
+      <a class="btn btn-light" href="/app">See the newsletter checked</a>
     </div>
   </section>
 

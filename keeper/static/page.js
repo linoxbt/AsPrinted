@@ -1,4 +1,4 @@
-// Starts a run on a public sample, then asks the keeper for its progress every two seconds.
+// The app's checker: starts a run on a public sample, then asks the keeper for its progress every two seconds.
 const $ = (id) => document.getElementById(id);
 const CLASS = { "Verified": "verified", "Repaired": "repaired" };
 let shown = null;
@@ -98,6 +98,7 @@ function result(run, fresh) {
 
   const pics = { "hidden-picture": "hidden-picture.png", "plain": "plain-page1.png", "after": "rescued-page1.png" };
   for (const [id, name] of Object.entries(pics)) {
+    if (!$(id)) continue;
     const there = run.files.includes(name) && !(id === "after" && !after);
     $(id).closest("figure").hidden = !there;
     if (there) $(id).src = base + name;
@@ -105,7 +106,8 @@ function result(run, fresh) {
   $("dl-pdf").href = base + "rescued.pdf";
   $("dl-odg").href = base + "rescued.odg";
   $("dl-receipt").href = base + "receipt.json";
-  $("link").href = `/check?run=${run.id}`;
+  $("dl-receipt").closest("li").hidden = !run.files.includes("receipt.json");
+  $("link").href = `/app?run=${run.id}`;
   $("info-none").hidden = true;
   $("result").hidden = false;
 }
@@ -162,8 +164,6 @@ for (const chip of document.querySelectorAll(".chip")) chip.addEventListener("cl
 $("file").addEventListener("change", () => pick($("file").value));
 pick($("file").value);
 
-const onChecker = Boolean($("app"));
-
 for (const tab of document.querySelectorAll(".tab")) {
   tab.addEventListener("click", () => {
     for (const other of document.querySelectorAll(".tab")) {
@@ -177,7 +177,7 @@ for (const tab of document.querySelectorAll(".tab")) {
 for (const a of document.querySelectorAll("[data-run]")) {
   a.addEventListener("click", (event) => {
     event.preventDefault();
-    history.replaceState(null, "", `/check?run=${a.dataset.run}`);
+    history.replaceState(null, "", `/app?run=${a.dataset.run}`);
     clear();
     follow(a.dataset.run, false);
   });
@@ -187,14 +187,12 @@ $("start").addEventListener("submit", async (event) => {
   event.preventDefault();
   $("problem").hidden = true;
   $("go").disabled = true;
-  if (onChecker) {
-    shown = null;
-    clear();
-    $("window-title").textContent = $("file").value;
-    status("waiting");
-    $("slip-head").textContent = "Sending the file to the keeper";
-    $("checker").scrollIntoView();
-  }
+  shown = null;
+  clear();
+  $("window-title").textContent = $("file").value;
+  status("waiting");
+  $("slip-head").textContent = "Sending the file to the keeper";
+  $("checker").scrollIntoView();
   try {
     const reply = await fetch("/runs", {
       method: "POST",
@@ -203,29 +201,18 @@ $("start").addEventListener("submit", async (event) => {
     });
     const body = await reply.json();
     if (!reply.ok) throw new Error(body.error);
-    if (!onChecker) {
-      location.href = `/check?run=${body.id}&new=1`;
-      return;
-    }
-    history.replaceState(null, "", `/check?run=${body.id}`);
+    history.replaceState(null, "", `/app?run=${body.id}`);
     follow(body.id, true);
   } catch (error) {
     $("problem").textContent = error.message || "The keeper didn't answer. Check your connection and press the button again.";
     $("problem").hidden = false;
     $("go").disabled = false;
-    if (onChecker) {
-      $("start").scrollIntoView();
-      $("slip-head").textContent = "Nothing running";
-      status("idle");
-    }
+    $("start").scrollIntoView();
+    $("slip-head").textContent = "Nothing running";
+    status("idle");
   }
 });
 
-if (onChecker) {
-  const query = new URLSearchParams(location.search);
-  const asked = query.get("run");
-  const first = asked && /^[0-9a-f]{12}$/.test(asked) ? asked : $("app").dataset.latest;
-  // A run started from the home page arrives with new=1, so its stamp is pressed when it lands.
-  if (first) follow(first, query.has("new"));
-  if (query.has("new")) history.replaceState(null, "", `/check?run=${first}`);
-}
+const asked = new URLSearchParams(location.search).get("run");
+const first = asked && /^[0-9a-f]{12}$/.test(asked) ? asked : $("app").dataset.latest;
+if (first) follow(first, false);

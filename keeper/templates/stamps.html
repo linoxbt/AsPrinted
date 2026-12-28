@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "app.html" %}
 {% from "macros.html" import stamp_class %}
 {% block title %}Stamps: AsPrinted{% endblock %}
 {% block body %}
@@ -9,9 +9,9 @@
 
   {% set total = counts.values()|sum %}
   {% set kinds = [
-    ("Verified", "Use it.", "It matched the saved picture and lost none of the saved words, with no repair."),
+    ("Verified", "Use it.", "It passed every check with no repair." if quiet else "It matched the saved picture and lost none of the saved words, with no repair."),
     ("Repaired", "Use it, keep the receipt.", "It failed at first. After the repair it passed every check."),
-    ("Needs your eyes", "Look before you use it.", "A check failed or couldn't run. The receipt lists which one."),
+    ("Needs your eyes", "Look before you use it.", "A check failed or couldn't run." if quiet else "A check failed or couldn't run. The receipt lists which one."),
   ] %}
   <section class="stamp-cards" aria-label="The three stamps">
     {% for word, todo, means in kinds %}
@@ -22,11 +22,12 @@
       <h2>{{ todo }}</h2>
       <p>{{ means }}</p>
       <p class="stamp-count mono"><b>{{ n }}</b> of the {{ total }} runs kept here</p>
-      {% if example %}<a class="btn btn-dark btn-small" href="/check?run={{ example.id }}">Newest one: {{ example.file }}</a>{% endif %}
+      {% if example %}<a class="btn btn-dark btn-small" href="/app?run={{ example.id }}">Newest one: {{ example.file }}</a>{% endif %}
     </article>
     {% endfor %}
   </section>
 
+  {% if not quiet %}
   <section class="block" aria-labelledby="limits-title">
     <div class="block-head">
       <div>
@@ -51,4 +52,5 @@
       <div><h3>Words it can't read.</h3><p>If the words stored in the file can't be read, lost words can't be ruled out, so the stamp is Needs your eyes.</p></div>
     </div>
   </section>
+  {% endif %}
 {% endblock %}

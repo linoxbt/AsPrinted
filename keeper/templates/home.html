@@ -1,16 +1,72 @@
-{% extends "base.html" %}
-{% from "macros.html" import stamp_class, words %}
-{% block title %}AsPrinted: old Publisher files, checked against themselves{% endblock %}
-{% block scripts %}<script src="/static/page.js" defer></script>{% endblock %}
-{% block body %}
-  <section class="hero" id="top">
+{% extends "root.html" %}
+{% from "macros.html" import stamp_class %}
+{% block title %}AsPrinted: old Publisher files, {{ "checked and stamped" if quiet else "checked against themselves" }}{% endblock %}
+{% block scripts %}<script src="/static/site.js" defer></script>{% endblock %}
+{% block body_class %}on-site{% endblock %}
+{% block page %}
+<header class="bar">
+  <div class="bar-in">
+    <a class="logo" href="/"><img src="/static/mark.svg" alt="" width="26" height="26"><span>AsPrinted</span></a>
+    <nav class="bar-links" aria-label="On this page">
+      <a href="#steps">How it works</a>
+      <a href="#stamps">Stamps</a>
+      <a href="/app/runs">Runs</a>
+      <a href="/app/proof">Proof</a>
+    </nav>
+    <a class="btn btn-light btn-small" href="/app">Open the app</a>
+  </div>
+</header>
+
+<main class="frame">
+  <section class="hero">
     <div class="hero-box">
       <p class="badge">For old Microsoft Publisher files</p>
+      {% if quiet %}
+      <h1>Old Publisher files, <span>checked and stamped.</span></h1>
+      <p class="lead">AsPrinted converts an old <span class="mono">.pub</span> file, checks the result, repairs what it can,
+        and <span class="hi">stamps it.</span></p>
+      {% else %}
       <h1>Old Publisher files, <span>checked against themselves.</span></h1>
       <p class="lead">Every <span class="mono">.pub</span> file saved a small picture of page one and its own copy of the words.
         AsPrinted converts the file, compares, repairs what it can, and <span class="hi">stamps it.</span></p>
-      {% include "finder.html" %}
+      {% endif %}
+      <div class="hero-buttons">
+        <a class="btn btn-light btn-big" href="/app">Open the app</a>
+        {% if latest %}<a class="btn btn-dark btn-big" href="/app?run={{ latest.id }}">See the newest run</a>{% endif %}
+      </div>
     </div>
+
+    {% set r = latest.receipt if latest else none %}
+    {% if latest and r and "plain-page1.png" in latest.files %}
+    {% set after = "rescued-page1.png" if "rescued-page1.png" in latest.files else "plain-page1.png" %}
+    <figure class="stage" aria-label="The newest real run, {{ latest.file }}, stamped {{ r.stamp }}">
+      <div class="stage-side stage-left">
+        <p class="app-label mono">Plain conversion</p>
+        <div class="crop crop-small stage-thumb"><img src="/runs/{{ latest.id }}/plain-page1.png" alt="Page one of {{ latest.file }} as LibreOffice converts it, with no repair"></div>
+        <p class="stage-note">What a plain conversion of the file gives you today.</p>
+      </div>
+      <div class="stage-centre">
+        <div class="stage-sheet">
+          <i class="reg reg-tl" aria-hidden="true"></i><i class="reg reg-tr" aria-hidden="true"></i>
+          <i class="reg reg-bl" aria-hidden="true"></i><i class="reg reg-br" aria-hidden="true"></i>
+          <div class="sheet">
+            <img class="stage-plain" src="/runs/{{ latest.id }}/plain-page1.png" alt="">
+            <img class="stage-after" src="/runs/{{ latest.id }}/{{ after }}" alt="">
+            <i class="scan" aria-hidden="true"></i>
+            <div class="stamp-spot"><span class="stamp {{ stamp_class(r.stamp) }} stage-stamp">{{ r.stamp }}</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="stage-side stage-right">
+        <p class="app-label mono">What happened</p>
+        <ol class="stage-lines mono">
+          {% for line in latest.lines[-6:] %}<li>{{ line }}</li>{% endfor %}
+        </ol>
+        <p class="stage-note">{{ latest.file }}, {{ latest.finished|when }}, {{ r.seconds|round|int }} seconds.</p>
+      </div>
+      <figcaption class="stage-caption mono">The newest real run from the app, played back. Nothing here is a mock-up.</figcaption>
+    </figure>
+    {% endif %}
   </section>
 
   <ul class="facts mono" aria-label="Rules every run follows">
@@ -20,48 +76,114 @@
     <li>Plain code decides the stamp</li>
   </ul>
 
-  {% if latest and latest.receipt %}
-  {% set r = latest.receipt %}
-  <section class="latest" aria-labelledby="latest-title">
-    <a class="latest-page" href="/check?run={{ latest.id }}">
-      <div class="crop"><div class="sheet">
-        <img src="/runs/{{ latest.id }}/{{ 'rescued-page1.png' if 'rescued-page1.png' in latest.files else 'plain-page1.png' }}" alt="Page one of {{ latest.file }}, stamped {{ r.stamp }}">
-        <div class="stamp-spot"><span class="stamp {{ stamp_class(r.stamp) }}">{{ r.stamp }}</span></div>
-      </div></div>
-    </a>
-    <div class="latest-text">
-      <p class="eyebrow">The newest run</p>
-      <h2 id="latest-title">{{ latest.file }} <span>came back {{ r.stamp }}.</span></h2>
-      <p class="side-text">Checked {{ latest.finished|when }} in {{ r.seconds|round|int }} seconds, on a fresh computer that was deleted afterwards.</p>
-      {% if r.before and r.before.page_one %}
-      <table class="numbers big-numbers">
-        <thead><tr><th scope="col"></th><th scope="col">Plain</th>{% if r.after %}<th scope="col">Repaired</th>{% endif %}</tr></thead>
-        <tbody>
-          <tr><th scope="row">Picture match</th><td>{{ "%.3f"|format(r.before.page_one.score) }}</td>{% if r.after %}<td>{{ "%.3f"|format(r.after.page_one.score) }}</td>{% endif %}</tr>
-          <tr><th scope="row">Words on top of words</th><td>{{ "%.1f"|format(r.before.collision_pct) }}%</td>{% if r.after %}<td>{{ "%.1f"|format(r.after.collision_pct) }}%</td>{% endif %}</tr>
-          <tr><th scope="row">Saved words missing</th><td>{{ words(r.before) }}</td>{% if r.after %}<td>{{ words(r.after) }}</td>{% endif %}</tr>
-        </tbody>
-      </table>
-      {% endif %}
-      <a class="btn btn-dark" href="/check?run={{ latest.id }}">Open this run</a>
-    </div>
-  </section>
-  {% endif %}
-
-  <section class="block" aria-labelledby="pages-title">
+  <section class="block" id="steps" aria-labelledby="steps-title">
     <div class="block-head">
       <div>
-        <p class="eyebrow">Pages</p>
-        <h2 id="pages-title">One page <span>for each part.</span></h2>
+        <p class="eyebrow">How it works</p>
+        <h2 id="steps-title">From an old file <span>to a stamped one.</span></h2>
       </div>
-      <p class="side">Start a file, read how it is checked, or look through every run and every proof.</p>
+      <p class="side">The keeper never opens a file itself. Each one goes to a short-lived computer that is deleted afterwards.</p>
     </div>
-    <ol class="rows">
-      <li><a href="/check"><span class="row-name">Stamp a file</span><span class="row-say">Pick a sample file and watch a fresh computer check it.</span><span class="row-go" aria-hidden="true"></span></a></li>
-      <li><a href="/how"><span class="row-name">How it checks</span><span class="row-say">The two answer keys inside every file, and the three steps.</span><span class="row-go" aria-hidden="true"></span></a></li>
-      <li><a href="/stamps"><span class="row-name">Stamps</span><span class="row-say">What each stamp means and the exact limits behind it.</span><span class="row-go" aria-hidden="true"></span></a></li>
-      <li><a href="/runs"><span class="row-name">Runs</span><span class="row-say">Every recent run with its numbers, newest first.</span><span class="row-go" aria-hidden="true"></span></a></li>
-      <li><a href="/proof"><span class="row-name">Proof</span><span class="row-say">Each claim, the test behind it, and where that test ran.</span><span class="row-go" aria-hidden="true"></span></a></li>
-    </ol>
+    <div class="steps">
+      <div class="step" data-reveal>
+        <svg class="step-art art-fork" viewBox="0 0 240 150" aria-hidden="true">
+          <g class="fork-base" fill="#0E0F12" stroke="#4A4C52" stroke-width="1.2">
+            <path d="M40 60 L100 30 L160 60 L100 90 Z"/><path d="M40 60 V100 L100 130 V90"/><path d="M160 60 V100 L100 130"/>
+          </g>
+          <g class="fork-copy" fill="#141519" stroke="#D9A441" stroke-width="1.2">
+            <path d="M120 50 L170 25 L220 50 L170 75 Z"/><path d="M120 50 V82 L170 107 V75"/><path d="M220 50 V82 L170 107"/>
+          </g>
+          <g class="fork-cut" stroke="#E2643A" stroke-width="1.6" fill="none">
+            <path d="M196 112 q8 -10 16 0 q8 10 16 0"/><path d="M200 102 L224 126"/>
+          </g>
+        </svg>
+        <p class="step-no mono">Step 01</p>
+        <h3>A fresh computer.</h3>
+        <p>A copy of a locked computer is made for this one file. It has no internet and no access to any account.</p>
+      </div>
+      <div class="step" data-reveal>
+        <svg class="step-art art-check" viewBox="0 0 240 150" aria-hidden="true">
+          <path d="M80 16 h64 l16 16 v104 h-80 z" fill="#ECE8DF"/>
+          <g class="check-blocks">
+            <rect class="cb1" x="92" y="40" width="56" height="8" fill="#9A958C"/>
+            <rect class="cb2" x="92" y="56" width="26" height="30" fill="#C9C4BA"/>
+            <rect class="cb3" x="122" y="56" width="26" height="6" fill="#9A958C"/>
+            <rect class="cb4" x="122" y="68" width="26" height="6" fill="#9A958C"/>
+            <rect class="cb5" x="92" y="94" width="56" height="6" fill="#9A958C"/>
+            <rect class="cb6" x="92" y="106" width="40" height="6" fill="#9A958C"/>
+          </g>
+          <rect class="check-scan" x="74" y="18" width="92" height="2" fill="#D9A441"/>
+        </svg>
+        <p class="step-no mono">Step 02</p>
+        <h3>Converted, checked, repaired.</h3>
+        <p>The file is converted and measured. Text that ran wrong is split back out, other fonts and widths are tried, and the best try is kept.</p>
+      </div>
+      <div class="step" data-reveal>
+        <svg class="step-art art-stamp" viewBox="0 0 240 150" aria-hidden="true">
+          <path d="M60 24 h70 l16 16 v96 h-86 z" fill="#ECE8DF"/>
+          <g fill="#9A958C"><rect x="72" y="48" width="60" height="6"/><rect x="72" y="62" width="52" height="6"/><rect x="72" y="76" width="60" height="6"/></g>
+          <g class="stamp-drop"><rect x="92" y="94" width="66" height="30" fill="none" stroke="#A87613" stroke-width="2.5"/><rect x="96" y="98" width="58" height="22" fill="none" stroke="#A87613" stroke-width="1.2"/></g>
+          <g class="files-out" font-family="JetBrains Mono, monospace" font-size="9" fill="#A4A097">
+            <g class="fo1"><rect x="170" y="44" width="52" height="18" rx="4" fill="#141519" stroke="#2A2C32"/><text x="186" y="56">PDF</text></g>
+            <g class="fo2"><rect x="170" y="70" width="52" height="18" rx="4" fill="#141519" stroke="#2A2C32"/><text x="178" y="82">Editable</text></g>
+            {% if not quiet %}<g class="fo3"><rect x="170" y="96" width="52" height="18" rx="4" fill="#141519" stroke="#2A2C32"/><text x="180" y="108">Receipt</text></g>{% endif %}
+          </g>
+        </svg>
+        <p class="step-no mono">Step 03</p>
+        <h3>A stamp and the files.</h3>
+        <p>You get one of three stamps, a PDF, and a copy you can still edit. The original is never touched.</p>
+      </div>
+    </div>
   </section>
+
+  <section class="block" id="stamps" aria-labelledby="stamps-title">
+    <div class="block-head">
+      <div>
+        <p class="eyebrow">Stamps</p>
+        <h2 id="stamps-title">Three stamps. <span>Each says what to do next.</span></h2>
+      </div>
+      <p class="side">Fixed limits in plain code decide the stamp. An AI model never does.</p>
+    </div>
+    <div class="trio trio-press" data-reveal>
+      <div><span class="stamp verified">Verified</span><h3>Use it.</h3><p>It passed every check with no repair.</p></div>
+      <div><span class="stamp repaired">Repaired</span><h3>Use it, keep the receipt.</h3><p>It failed at first. After the repair it passed every check.</p></div>
+      <div><span class="stamp eyes">Needs your eyes</span><h3>Look before you use it.</h3><p>A check failed or couldn't run, so a person decides.</p></div>
+    </div>
+  </section>
+
+  <section class="cta" aria-labelledby="cta-title" data-reveal>
+    <svg class="cta-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="cm-arms" d="M32 1V63M1 32H63" stroke="#ECE8DF" stroke-width="2"/>
+      <circle class="cm-ring" cx="32" cy="32" r="20" stroke="#ECE8DF" stroke-width="3" fill="none"/>
+      <path class="cm-q" d="M32 32V19A13 13 0 0 1 45 32Z" fill="#D9A441"/>
+      <path class="cm-q" d="M32 32V45A13 13 0 0 1 19 32Z" fill="#D9A441"/>
+    </svg>
+    <h2 id="cta-title">Stamp a sample file yourself.</h2>
+    <p>Pick one of {{ samples|length }} public test files. A fresh computer checks it while you watch. <span class="mono">{{ left }}</span> of {{ per_day }} runs left today.</p>
+    <a class="btn btn-light btn-big" href="/app">Open the app</a>
+  </section>
+
+  <footer class="foot">
+    <div class="foot-grid">
+      <div class="foot-lead">
+        <p class="foot-line">Old Publisher files, {{ "checked and stamped." if quiet else "checked against themselves." }}</p>
+        <a class="btn btn-dark btn-small" href="/app">Open the app</a>
+      </div>
+      <div>
+        <p class="app-label mono">In the app</p>
+        <ul><li><a href="/app">Stamp a file</a></li><li><a href="/app/runs">Runs</a></li><li><a href="/app/stamps">Stamps</a></li><li><a href="/app/proof">Proof</a></li></ul>
+      </div>
+      <div>
+        <p class="app-label mono">The rules</p>
+        <ul><li>Originals are never changed</li><li>No internet on the checking computer</li><li>An AI model never decides a stamp</li></ul>
+      </div>
+      <div class="foot-mark" aria-hidden="true"><img src="/static/mark.svg" alt="" width="120" height="120"></div>
+    </div>
+    <div class="foot-base mono">
+      <span>Sample files from the Apache POI project, Apache License 2.0.</span>
+      <span>Every number on these pages comes from a real run.</span>
+    </div>
+    <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </footer>
+</main>
 {% endblock %}

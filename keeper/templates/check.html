@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "app.html" %}
 {% from "macros.html" import stamp_class %}
 {% block title %}Stamp a file: AsPrinted{% endblock %}
 {% block scripts %}<script src="/static/page.js" defer></script>{% endblock %}
@@ -12,22 +12,7 @@
   </section>
 
   <section class="block block-app" id="checker" aria-label="The checker">
-    <div class="app" id="app" data-latest="{{ latest.id if latest else '' }}">
-      <aside class="app-side">
-        <div class="app-side-head"><img src="/static/mark.svg" alt="" width="20" height="20"><span>Runs</span></div>
-        <p class="app-label mono">Recent</p>
-        {% if recent %}
-        <ul class="app-runs">
-          {% for r in recent[:8] %}
-          <li><a href="/check?run={{ r.id }}" data-run="{{ r.id }}"><i class="dot {{ stamp_class(r.stamp) }}" aria-hidden="true"></i><span>{{ r.file }}</span></a></li>
-          {% endfor %}
-        </ul>
-        {% else %}
-        <p class="app-none">No runs yet.</p>
-        {% endif %}
-        <p class="app-label mono">Today</p>
-        <p class="app-count"><span class="mono">{{ left }}</span> of {{ per_day }} runs left</p>
-      </aside>
+    <div class="app app-two" id="app" data-latest="{{ latest.id if latest else '' }}">
 
       <div class="app-main">
         <div class="app-top">
@@ -71,7 +56,7 @@
             <p class="facts-line mono" id="facts"></p>
           </div>
           <div role="tabpanel" id="tab-pictures" aria-labelledby="t-pictures" hidden>
-            <figure><div class="crop crop-small"><img id="hidden-picture" alt="The small picture of page one saved inside the file"></div><figcaption>Saved inside the file</figcaption></figure>
+            {% if not quiet %}<figure><div class="crop crop-small"><img id="hidden-picture" alt="The small picture of page one saved inside the file"></div><figcaption>Saved inside the file</figcaption></figure>{% endif %}
             <figure><div class="crop crop-small"><img id="plain" alt="Page one as LibreOffice converts it, with no repair"></div><figcaption>Plain conversion</figcaption></figure>
             <figure><div class="crop crop-small"><img id="after" alt="Page one after the repair"></div><figcaption>After repair</figcaption></figure>
           </div>

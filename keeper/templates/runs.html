@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "app.html" %}
 {% from "macros.html" import stamp_class, words %}
 {% block title %}Runs: AsPrinted{% endblock %}
 {% block body %}
@@ -18,15 +18,15 @@
     {% if recent %}
     <div class="table-wrap">
     <table class="ledger runs-table">
-      <thead><tr><th scope="col">File</th><th scope="col">Stamp</th><th scope="col">Picture match</th><th scope="col">Words missing</th><th scope="col">Time</th><th scope="col">Checked</th></tr></thead>
+      <thead><tr><th scope="col">File</th><th scope="col">Stamp</th>{% if not quiet %}<th scope="col">Picture match</th><th scope="col">Words missing</th>{% endif %}<th scope="col">Time</th><th scope="col">Checked</th></tr></thead>
       <tbody>
         {% for r in recent %}
         {% set end = r.after or r.before %}
         <tr>
-          <th scope="row"><a href="/check?run={{ r.id }}">{{ r.file }}</a></th>
+          <th scope="row"><a href="/app?run={{ r.id }}">{{ r.file }}</a></th>
           <td><span class="tag {{ stamp_class(r.stamp) }}">{{ r.stamp }}</span></td>
-          <td class="mono">{% if r.before and r.before.page_one %}{{ "%.3f"|format(r.before.page_one.score) }}{% if r.after %} to {{ "%.3f"|format(r.after.page_one.score) }}{% endif %}{% else %}no picture{% endif %}</td>
-          <td class="mono">{{ words(end) if end else "" }}</td>
+          {% if not quiet %}<td class="mono">{% if r.before and r.before.page_one %}{{ "%.3f"|format(r.before.page_one.score) }}{% if r.after %} to {{ "%.3f"|format(r.after.page_one.score) }}{% endif %}{% else %}no picture{% endif %}</td>
+          <td class="mono">{{ words(end) if end else "" }}</td>{% endif %}
           <td class="mono">{{ r.seconds|round|int }} s</td>
           <td class="mono">{{ r.finished|when }}</td>
         </tr>
@@ -35,7 +35,7 @@
     </table>
     </div>
     {% else %}
-    <p class="none">No runs yet. <a href="/check">Stamp a file</a> to start one.</p>
+    <p class="none">No runs yet. <a href="/app">Stamp a file</a> to start one.</p>
     {% endif %}
   </section>
 {% endblock %}

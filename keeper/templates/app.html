@@ -1,0 +1,39 @@
+{% extends "root.html" %}
+{% from "macros.html" import stamp_class %}
+{% block body_class %}in-app{% endblock %}
+{% block page %}
+{%- set nav = [
+  ("check", "/app", "Stamp a file", '<path d="M4 2.5h6l3 3v8H4z"/><path d="M10 2.5v3h3"/><path d="M6.5 10.5l1.5 1.5 3-3"/>'),
+  ("runs", "/app/runs", "Runs", '<path d="M3 4h10M3 8h10M3 12h10"/><circle cx="1" cy="4" r=".4"/><circle cx="1" cy="8" r=".4"/><circle cx="1" cy="12" r=".4"/>'),
+  ("stamps", "/app/stamps", "Stamps", '<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/>'),
+  ("proof", "/app/proof", "Proof", '<path d="M3 8.5l3 3 7-7"/>'),
+  ("how", "/app/how", "How it checks", '<path d="M8 1.5v13M1.5 8h13"/><circle cx="8" cy="8" r="4"/>'),
+]|rejectattr("0", "in", ["how"] if quiet else [])|list -%}
+<div class="shell">
+  <aside class="rail" aria-label="AsPrinted app">
+    <a class="logo rail-logo" href="/"><img src="/static/mark.svg" alt="" width="24" height="24"><span>AsPrinted</span></a>
+    <nav class="rail-nav" aria-label="Pages">
+      {% for key, href, label, icon in nav %}
+      <a href="{{ href }}"{% if page == key %} aria-current="page"{% endif %}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">{{ icon|safe }}</svg><span>{{ label }}</span></a>
+      {% endfor %}
+    </nav>
+    {% if recent %}
+    <div class="rail-recent">
+      <p class="app-label mono">Recent runs</p>
+      <ul class="app-runs">
+        {% for r in recent[:6] %}
+        <li><a href="/app?run={{ r.id }}" data-run="{{ r.id }}"><i class="dot {{ stamp_class(r.stamp) }}" aria-hidden="true"></i><span>{{ r.file }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    <div class="rail-foot">
+      <p class="mono"><b>{{ left }}</b> of {{ per_day }} runs left today</p>
+      <a href="/">Back to the site</a>
+    </div>
+  </aside>
+  <main class="app-page">
+    {% block body %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
