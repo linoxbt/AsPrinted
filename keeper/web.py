@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -29,6 +29,10 @@ LIMITS = json.loads((runs.ROOT / "engine" / "limits.json").read_text())
 QUIET = True
 HUSH = ("hidden picture", "stored word", "match", "thumbnail")
 HIDDEN_FILES = ("hidden-picture.png", "receipt.json")
+# These two claims count words the file stores for itself, so their whole record waits, not just some lines.
+HELD_CLAIMS = ("EV-08", "EV-10")
+HELD_STATIC = ("/static/answer-key.png",)
+HELD_NOTE = "Held back until 1 January. It names the saved picture or the saved words."
 
 pages = Jinja2Templates(directory=HERE / "templates")
 pages.env.filters["when"] = lambda t: datetime.fromtimestamp(t, timezone.utc).strftime("%-d %b, %H:%M UTC")
@@ -60,18 +64,20 @@ def held(lines, quiet):
 def evidence(claim, quiet):
     folder = EVIDENCE / claim["id"]
     output = (folder / "output.txt").read_text(encoding="utf-8", errors="replace").splitlines() if (folder / "output.txt").exists() else []
-    output, held_back = held(output, quiet)
+    whole = quiet and claim["id"] in HELD_CLAIMS
+    output, held_back = ([], len(output)) if whole else held(output, quiet)
     history = []
     if (folder / "history.jsonl").exists():
         for line in (folder / "history.jsonl").read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
-                r["result"] = "Held back until 1 January." if quiet and hushed(r.get("result", "")) else r.get("result", "")
+                r["result"] = "Held back until 1 January." if whole or (quiet and hushed(r.get("result", ""))) else r.get("result", "")
                 history.append(r)
     run = dict(claim["run"]) if claim["run"] else None
-    if run and quiet and hushed(run.get("result", "")):
-        run["result"] = "Held back until 1 January. It names the saved picture or the saved words."
-    return {**claim, "run": run, "output": output, "held_back": held_back, "history": history[::-1]}
+    if run and (whole or (quiet and hushed(run.get("result", "")))):
+        run["result"] = HELD_NOTE
+    target = "Held back until 1 January." if whole else claim["target"]
+    return {**claim, "target": target, "run": run, "output": output, "held_back": held_back, "history": history[::-1]}
 
 
 def make(private=False):
@@ -88,7 +94,10 @@ def make(private=False):
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
-        reply = await call_next(request)
+        if quiet and request.url.path in HELD_STATIC:
+            reply = PlainTextResponse("This picture is held back until 1 January.", status_code=404)
+        else:
+            reply = await call_next(request)
         reply.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self'; frame-ancestors 'none'"
         reply.headers["X-Content-Type-Options"] = "nosniff"
         reply.headers["Referrer-Policy"] = "no-referrer"
