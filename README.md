@@ -4,12 +4,12 @@ Opens old Microsoft Publisher files and proves each one still looks and reads th
 
 **[Try it live](https://http--keeper--default--lino-62.sprites.app/)**
 
-## Score: 12 of 15 proven
+## Score: 13 of 15 proven
 
 | Claim | Target | Result | Proof |
 |---|---|---|---|
 | The agent runs on a Fly.io Sprite and its page is public | Page loads with no sign-in | **Pass**: Page loaded with no sign-in: HTTP 200 from http--keeper--default--lino-62.sprites.app | [2026-12-28, on the Sprite](evidence/EV-01/output.txt) |
-| It reaches Box through a Sprites connector and holds no key | Connector answers, 0 secrets found on the Sprite | **Fail**: Box answered 200 through the connector. 2 secrets found in 61,108 files, apart from 21 example keys in software that came with the Sprite image | [2026-12-28, on the Sprite](evidence/EV-02/output.txt) |
+| It reaches Box through a Sprites connector and holds no key | Connector answers, 0 secrets found on the Sprite | **Pass**: Box answered 200 through the connector. 0 secrets found in 61,117 files, apart from 20 example keys in software that came with the Sprite image | [2026-12-28, on the Sprite](evidence/EV-02/output.txt) |
 | Each file opens in its own fork, which is destroyed after | 0 forks left after a run | **Pass**: 0 forks before, 1 during (bench-job-1228-154747-4460), 0 after. Stamp: Repaired | [2026-12-28, on the Sprite](evidence/EV-03/output.txt) |
 | The fork that opens files has no internet | Every outside request fails | **Pass**: 5 of 5 outside requests failed from a fresh fork | [2026-12-28, on the Sprite](evidence/EV-04/output.txt) |
 | The fork that opens files can't use any connector | 0 connectors allowed | **Pass**: 0 connectors allowed on a fresh fork, while the keeper has 2 | [2026-12-28, on the Sprite](evidence/EV-05/output.txt) |
@@ -26,11 +26,12 @@ Opens old Microsoft Publisher files and proves each one still looks and reads th
 
 ## What failed
 
-- It reaches Box through a Sprites connector and holds no key: Box answered 200 through the connector. 2 secrets found in 61,108 files, apart from 21 example keys in software that came with the Sprite image
+No claim is failing now.
 
 Earlier failures, kept from each claim's history:
 
 - EV-01, 2026-12-28 on the Sprite, commit b3d786a: Page did not load for a signed-out visitor: HTTP 200. Passed on the Sprite on 2026-12-28. ([history](evidence/EV-01/history.jsonl))
+- EV-02, 2026-12-28 on the Sprite, commit 748531b: Box answered 200 through the connector. 2 secrets found in 61,108 files, apart from 21 example keys in software that came with the Sprite (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-02/history.jsonl))
 - EV-06, 2026-12-28 on the Sprite, commit 141fef6: The bench run stopped before EV-06 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-06/history.jsonl))
 - EV-07, 2026-12-28 on the Sprite, commit 141fef6: The bench run stopped before EV-07 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-07/history.jsonl))
 - EV-08, 2026-12-28 on the Sprite, commit 141fef6: The bench run stopped before EV-08 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-08/history.jsonl))
