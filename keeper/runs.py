@@ -104,6 +104,13 @@ def recent(limit=10):
     return [{"id": r["id"], "file": r["file"], "finished": r["finished"], **json.loads(r["receipt"])} for r in rows]
 
 
+def latest(file="SampleNewsletter.pub"):
+    """The newest finished run of one file, so the top of the page shows a real result, not a mock-up."""
+    with db() as con:
+        row = con.execute("select id from runs where status = 'done' and file = ? order by finished desc limit 1", (file,)).fetchone()
+    return get(row["id"]) if row else None
+
+
 def say(run_id):
     def line(text):
         with write, db() as con:

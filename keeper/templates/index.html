@@ -1,135 +1,252 @@
+{%- macro stamp_class(word) -%}{{ {'Verified': 'verified', 'Repaired': 'repaired'}.get(word, 'eyes') }}{%- endmacro -%}
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AsPrinted: old Publisher files, checked and stamped</title>
-<meta name="description" content="AsPrinted opens old Microsoft Publisher files and checks each one against the picture and words it saved, then stamps it.">
-<link rel="preload" href="/static/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="description" content="AsPrinted checks an old Microsoft Publisher file against the picture and words it saved, then stamps it Verified, Repaired or Needs your eyes.">
+<link rel="preload" href="/static/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/page.css">
 <script src="/static/page.js" defer></script>
 </head>
 <body>
-<header class="top">
-  <span class="mark">AsPrinted</span>
+<header class="bar">
+  <nav class="bar-links" aria-label="Sections">
+    <a href="#how">How it checks</a>
+    <a href="#stamps">Stamps</a>
+    <a href="#recent">Recent runs</a>
+  </nav>
+  <a class="wordmark" href="/"><span class="dot" aria-hidden="true"></span>AsPrinted</a>
+  <a class="pill" href="#try">Stamp a file</a>
 </header>
 
 <main>
-  <section class="intro">
-    <h1>AsPrinted checks that an old Publisher file still looks and reads the way it did.</h1>
-    <p>Every <span class="mono">.pub</span> file keeps a small picture of its first page and its own copy of the words.
-      AsPrinted converts the file, compares the result with both, and gives it one of three stamps.</p>
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Your old Publisher files kept a picture of how they looked. <span>AsPrinted checks the converted file against it.</span></h1>
+      <p>Every <span class="mono">.pub</span> file also keeps its own copy of the words. AsPrinted converts the file,
+        compares the result with both, repairs what it can, and stamps it.</p>
+      <a class="pill pill-big" href="#try">Stamp a sample file</a>
+    </div>
+    <figure class="hero-sheet">
+      {% if latest %}
+      <a class="crop" href="/?run={{ latest.id }}#try">
+        <span class="sheet sheet-still">
+          <img src="/runs/{{ latest.id }}/{{ 'rescued-page1.png' if 'rescued-page1.png' in latest.files else 'plain-page1.png' }}"
+               alt="Page one of {{ latest.file }}, stamped {{ latest.receipt.stamp }}" width="850" height="1100">
+          <span class="stamp-spot"><span class="stamp {{ stamp_class(latest.receipt.stamp) }}">{{ latest.receipt.stamp }}</span></span>
+        </span>
+      </a>
+      <figcaption class="mono">{{ latest.file }}, checked {{ latest.finished|when }}</figcaption>
+      {% else %}
+      <div class="crop"><div class="sheet"><p class="empty">The newest check of the sample newsletter shows here once it has run.</p></div></div>
+      {% endif %}
+    </figure>
   </section>
 
-  <section class="desk" aria-labelledby="try">
-    <h2 id="try">Stamp a sample file</h2>
-    <form id="start" class="start">
-      <label for="file">Sample file</label>
-      <div class="row">
-        <select id="file" name="file">
-          {% for name in samples %}<option{% if name == "SampleNewsletter.pub" %} selected{% endif %}>{{ name }}</option>{% endfor %}
-        </select>
-        <button type="submit" id="go">Stamp this file</button>
+  {% if latest and latest.receipt.before and latest.receipt.before.page_one %}
+  {% set b = latest.receipt.before %}{% set a = latest.receipt.after or latest.receipt.before %}
+  <section class="split" aria-labelledby="keys">
+    <p class="label mono">What it checks</p>
+    <div class="split-body">
+      <h2 id="keys">Each file holds two answer keys. <span>A small picture of page one, and its own copy of the words.</span></h2>
+      <div class="two-col">
+        <p>The picture shows how page one looked when it was last saved in Publisher. AsPrinted compares it with the
+          converted page, area by area.</p>
+        <p>The saved words show what every page should say. AsPrinted counts any that went missing, sit on top of other
+          words, or hide behind a picture.</p>
       </div>
-      <p class="note">These are {{ samples|length }} public test files from the Apache POI project. A file takes about two
-        minutes, and one file is checked at a time. The page checks up to {{ per_day }} files a day, and {{ left }} are left today.</p>
-      <p class="problem" id="problem" role="alert" hidden></p>
-    </form>
-
-    <div class="work">
-      <figure class="crop sheet-frame">
-        <div class="sheet" id="sheet">
-          <p class="empty" id="empty">Press Stamp this file. Its first page will show up here when the check is done.</p>
-          <img id="page" alt="" hidden>
-          <div class="stamp-spot" id="stamp-spot"></div>
+      <div class="panels">
+        <div class="panel panel-wide">
+          <p class="big mono">{{ "%.3f"|format(a.page_one.score) }}</p>
+          <p>Match with the saved picture{% if latest.receipt.after %}, up from {{ "%.3f"|format(b.page_one.score) }}{% endif %}.</p>
         </div>
-        <figcaption id="page-caption" class="mono small"></figcaption>
-      </figure>
-
-      <div class="slip" aria-live="polite">
-        <p class="slip-head mono small" id="slip-head">Nothing running</p>
-        <ol class="lines mono" id="lines"></ol>
+        <div class="panel">
+          <p class="big mono">{{ "{:,}".format(a.words_lost.missing) if a.words_lost else "unknown" }}</p>
+          <p>Saved words missing{% if a.words_lost %}, out of {{ "{:,}".format(a.words_lost.stored) }}{% endif %}{% if latest.receipt.after and b.words_lost %}. Before the repair, {{ "{:,}".format(b.words_lost.missing) }} were missing{% endif %}.</p>
+        </div>
+        <div class="panel">
+          <p class="big mono">{{ "%.1f"|format(a.collision_pct) }}%</p>
+          <p>Words on top of other words{% if latest.receipt.after %}, down from {{ "%.1f"|format(b.collision_pct) }}%{% endif %}.</p>
+        </div>
+        <div class="panel panel-wide panel-note">
+          <p>These numbers come from the newest check of <span class="mono">{{ latest.file }}</span>, a four-page school
+            newsletter. <a href="/?run={{ latest.id }}#try">Open that run</a>.</p>
+        </div>
       </div>
     </div>
+  </section>
+  {% endif %}
 
-    <div class="result" id="result" hidden>
-      <table class="numbers" id="numbers">
-        <thead><tr><th scope="col"></th><th scope="col">Plain conversion</th><th scope="col" id="after-head">After repair</th></tr></thead>
-        <tbody></tbody>
+  <section class="tool-section" id="try" aria-labelledby="try-title">
+    <p class="label mono centred">Try it</p>
+    <h2 id="try-title" class="centred">Stamp a sample file and watch it happen.</h2>
+    <p class="centred lead">These are {{ samples|length }} public test files from the Apache POI project. A file takes about two
+      minutes, and one file is checked at a time. Up to {{ per_day }} files a day, {{ left }} left today.</p>
+
+    <div class="window">
+      <div class="window-bar">
+        <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="window-title mono" id="window-title">AsPrinted</span>
+      </div>
+      <div class="window-body">
+        <form id="start" class="files">
+          <fieldset>
+            <legend class="mono">Sample files</legend>
+            <div class="file-list">
+              {% for name in samples %}
+              <label class="file"><input type="radio" name="file" value="{{ name }}"{% if name == "SampleNewsletter.pub" %} checked{% endif %}><span>{{ name }}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          <button type="submit" id="go" class="pill pill-big">Stamp this file</button>
+          <p class="problem" id="problem" role="alert" hidden></p>
+        </form>
+
+        <div class="pane">
+          <div class="work">
+            <figure class="sheet-frame">
+              <div class="crop">
+                <div class="sheet" id="sheet">
+                  <p class="empty" id="empty">Pick a file and press Stamp this file. Its first page shows here when the check is done.</p>
+                  <img id="page" alt="" hidden>
+                  <div class="stamp-spot" id="stamp-spot"></div>
+                </div>
+              </div>
+              <figcaption id="page-caption" class="mono small"></figcaption>
+            </figure>
+            <div class="slip" aria-live="polite">
+              <p class="slip-head mono" id="slip-head">Nothing running</p>
+              <ol class="lines mono" id="lines"></ol>
+            </div>
+          </div>
+
+          <div class="result" id="result" hidden>
+            <table class="numbers" id="numbers">
+              <thead><tr><th scope="col"></th><th scope="col">Plain conversion</th><th scope="col" id="after-head">After repair</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <ul class="why" id="why"></ul>
+            <p class="mono small" id="facts"></p>
+            <div class="compare">
+              <figure>
+                <div class="crop"><img id="hidden-picture" alt="The small picture of page one saved inside the file"></div>
+                <figcaption>The picture saved inside the file</figcaption>
+              </figure>
+              <figure>
+                <div class="crop"><img id="plain" alt="Page one as LibreOffice converts it, with no repair"></div>
+                <figcaption>Page one, plain conversion</figcaption>
+              </figure>
+              <figure>
+                <div class="crop"><img id="after" alt="Page one after the repair"></div>
+                <figcaption>Page one after repair</figcaption>
+              </figure>
+            </div>
+            <p class="downloads">
+              <a id="dl-pdf" download>Download the PDF</a>
+              <a id="dl-odg" download>Download the editable copy</a>
+              <a id="dl-receipt" download>Download the receipt</a>
+              <a id="link">Link to this run</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="split" id="how" aria-labelledby="how-title">
+    <p class="label mono">How it checks</p>
+    <div class="split-body">
+      <h2 id="how-title">One file, one fresh computer. <span>Nothing else touches it.</span></h2>
+      <ol class="steps">
+        <li><span class="mono">1</span><div><h3>A fresh copy</h3><p>The keeper makes a new copy of a locked computer for this one file. The copy has no internet and no access to any account.</p></div></li>
+        <li><span class="mono">2</span><div><h3>Look</h3><p>It reads the saved picture and the saved words, converts the file with LibreOffice, and runs four checks.</p></div></li>
+        <li><span class="mono">3</span><div><h3>Repair</h3><p>If a check fails, it splits text that ran through linked boxes and tries other fonts and widths. It keeps the version that scores best.</p></div></li>
+        <li><span class="mono">4</span><div><h3>Stamp</h3><p>Fixed limits in plain code decide the stamp. An AI model never decides it.</p></div></li>
+        <li><span class="mono">5</span><div><h3>Clear</h3><p>The copy is deleted, whether the check worked or not.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="split" id="stamps" aria-labelledby="stamps-title">
+    <p class="label mono">Stamps</p>
+    <div class="split-body">
+      <h2 id="stamps-title">Three stamps. <span>Each one says what a person should do next.</span></h2>
+      <div class="panels stamps">
+        <div class="panel">
+          <span class="stamp verified">Verified</span>
+          <p>The converted file matched the saved picture and lost none of the saved words, with no repair. Use it.</p>
+        </div>
+        <div class="panel">
+          <span class="stamp repaired">Repaired</span>
+          <p>It failed at first. After the repair it passed every check. Use it, and keep the receipt.</p>
+        </div>
+        <div class="panel">
+          <span class="stamp eyes">Needs your eyes</span>
+          <p>At least one check failed or couldn't run, and the run lists which. Look at it before you use it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="split" id="recent" aria-labelledby="recent-title">
+    <p class="label mono">Recent runs</p>
+    <div class="split-body">
+      <h2 id="recent-title">Every file checked on this page.</h2>
+      {% if recent %}
+      <table class="runs">
+        <thead><tr><th scope="col">File</th><th scope="col">Stamp</th><th scope="col">Time</th><th scope="col">Finished</th></tr></thead>
+        <tbody>
+        {% for r in recent %}
+          <tr>
+            <td><a href="/?run={{ r.id }}#try">{{ r.file }}</a></td>
+            <td><span class="tag {{ stamp_class(r.stamp) }}">{{ r.stamp }}</span></td>
+            <td class="mono">{{ r.seconds|round|int }} s</td>
+            <td class="mono">{{ r.finished|when }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
       </table>
-      <ul class="why" id="why"></ul>
-      <p class="mono small" id="facts"></p>
-
-      <div class="compare">
-        <figure class="crop">
-          <img id="hidden-picture" alt="The small picture of page one saved inside the file">
-          <figcaption>The picture saved inside the file</figcaption>
-        </figure>
-        <figure class="crop">
-          <img id="plain" alt="Page one as LibreOffice converts it, with no repair">
-          <figcaption>Page one, plain conversion</figcaption>
-        </figure>
-        <figure class="crop" id="after-figure">
-          <img id="after" alt="Page one after the repair">
-          <figcaption>Page one after repair</figcaption>
-        </figure>
-      </div>
-
-      <p class="downloads" id="downloads">
-        <a id="dl-pdf" download>Download the PDF</a>
-        <a id="dl-odg" download>Download the editable copy</a>
-        <a id="dl-receipt" download>Download the receipt</a>
-      </p>
-      <p class="small"><a id="link">Link to this run</a></p>
+      {% else %}
+      <p>No runs yet. <a href="#try">Stamp a file</a> and it will be listed here.</p>
+      {% endif %}
     </div>
   </section>
 
-  <section class="stamps" aria-labelledby="what">
-    <h2 id="what">What the stamps mean</h2>
-    <dl>
-      <div>
-        <dt><span class="stamp verified">Verified</span></dt>
-        <dd>The converted file matched the saved picture and lost none of the saved words, with no repair.</dd>
+  <section class="split" aria-labelledby="faq-title">
+    <p class="label mono">Questions</p>
+    <div class="split-body">
+      <h2 id="faq-title">In case you wondered.</h2>
+      <div class="faq">
+        <details>
+          <summary>Can I check my own file here?</summary>
+          <p>Not on this page. It only runs the public sample files, so nobody's private file ends up on a public site.</p>
+        </details>
+        <details>
+          <summary>Is the original file changed?</summary>
+          <p>No. When AsPrinted works from a Box folder, the original stays where it was and the results go to a new
+            folder. The original's fingerprint is checked before and after.</p>
+        </details>
+        <details>
+          <summary>Why do some files get Needs your eyes?</summary>
+          <p>Some files have no saved picture to check against. Some lose words, like a table, that no repair brings
+            back. AsPrinted says which check failed and leaves the decision to a person.</p>
+        </details>
+        <details>
+          <summary>Where does it run?</summary>
+          <p>On Fly.io Sprites. One keeps this page and the queue. Each file is checked on its own short-lived copy of a
+            second, locked one.</p>
+        </details>
       </div>
-      <div>
-        <dt><span class="stamp repaired">Repaired</span></dt>
-        <dd>It didn't match at first. AsPrinted changed fonts and split text that ran through linked boxes, and the repaired
-          file passed every check.</dd>
-      </div>
-      <div>
-        <dt><span class="stamp eyes">Needs your eyes</span></dt>
-        <dd>At least one check failed or couldn't run. The page lists which one. A person should look before using the file.</dd>
-      </div>
-    </dl>
-    <p>The checks are plain code with fixed limits. An AI model never decides a stamp.</p>
-  </section>
-
-  <section class="recent" aria-labelledby="runs">
-    <h2 id="runs">Recent runs</h2>
-    {% if recent %}
-    <table>
-      <thead><tr><th scope="col">File</th><th scope="col">Stamp</th><th scope="col">Time</th><th scope="col">Finished</th></tr></thead>
-      <tbody>
-      {% for r in recent %}
-        <tr>
-          <td><a href="/?run={{ r.id }}">{{ r.file }}</a></td>
-          <td><span class="tag {{ {'Verified': 'verified', 'Repaired': 'repaired'}.get(r.stamp, 'eyes') }}">{{ r.stamp }}</span></td>
-          <td class="mono">{{ r.seconds|round|int }} s</td>
-          <td class="mono">{{ r.finished|when }}</td>
-        </tr>
-      {% endfor %}
-      </tbody>
-    </table>
-    {% else %}
-    <p>No runs yet. Stamp a file above and it will be listed here.</p>
-    {% endif %}
+    </div>
   </section>
 </main>
 
 <footer class="foot">
-  <p>Each file is opened on its own copy of a locked computer on Fly.io. That copy has no internet and no access to any
-    account, and it is deleted when the file is done.</p>
+  <p class="giant" aria-hidden="true">AsPrinted</p>
+  <p class="small">Sample files from the Apache POI project, Apache License 2.0.</p>
 </footer>
 </body>
 </html>

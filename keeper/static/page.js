@@ -86,11 +86,14 @@ function result(run, fresh) {
   $("dl-pdf").href = base + "rescued.pdf";
   $("dl-odg").href = base + "rescued.odg";
   $("dl-receipt").href = base + "receipt.json";
-  $("link").href = `/?run=${run.id}`;
+  $("link").href = `/?run=${run.id}#try`;
   $("result").hidden = false;
 }
 
 function draw(run, fresh) {
+  const box = document.querySelector(`input[name="file"][value="${CSS.escape(run.file)}"]`);
+  if (box) box.checked = true;
+  title(run.file);
   const all = lines(run.lines);
   $("lines").replaceChildren(...all.map((t, i) => line(t, i === all.length - 1 && run.status === "running")));
   if (run.status === "queued") {
@@ -139,11 +142,11 @@ $("start").addEventListener("submit", async (event) => {
     const reply = await fetch("/runs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ file: $("file").value }),
+      body: JSON.stringify({ file: picked() }),
     });
     const body = await reply.json();
     if (!reply.ok) throw new Error(body.error);
-    history.replaceState(null, "", `/?run=${body.id}`);
+    history.replaceState(null, "", `/?run=${body.id}#try`);
     follow(body.id, true);
   } catch (error) {
     $("problem").textContent = error.message || "The keeper didn't answer. Check your connection and press the button again.";
@@ -152,6 +155,20 @@ $("start").addEventListener("submit", async (event) => {
     $("go").disabled = false;
   }
 });
+
+function picked() {
+  const on = document.querySelector('input[name="file"]:checked');
+  return on ? on.value : "";
+}
+
+function title(name) {
+  $("window-title").textContent = name ? `AsPrinted, ${name}` : "AsPrinted";
+}
+
+for (const input of document.querySelectorAll('input[name="file"]')) {
+  input.addEventListener("change", () => title(picked()));
+}
+title(picked());
 
 const asked = new URLSearchParams(location.search).get("run");
 if (asked && /^[0-9a-f]{12}$/.test(asked)) follow(asked, false);
