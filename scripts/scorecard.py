@@ -23,6 +23,34 @@ def claims():
     return book, out
 
 
+def short(text, limit=140):
+    """Bench errors carry whole server replies. The README keeps the start; the history file keeps all of it."""
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0] + " (shortened)"
+
+
+def earlier_failures(rows_in):
+    """Every failed run in each claim's history except its newest, with what happened after it."""
+    out = []
+    for c in rows_in:
+        file = ROOT / "evidence" / c["id"] / "history.jsonl"
+        if not file.exists():
+            continue
+        history = [json.loads(line) for line in file.read_text(encoding="utf-8").splitlines() if line.strip()]
+        for i, h in enumerate(history[:-1]):
+            if h["passed"]:
+                continue
+            fixed = next((later for later in history[i + 1:] if later["passed"] and later["where"] == "sprite"), None)
+            after = f"Passed on the Sprite on {fixed['utc'][:10]}." if fixed else "Not passed on the Sprite since."
+            where = "on the Sprite" if h["where"] == "sprite" else "on a laptop"
+            said = short(h["result"]).rstrip(".")
+            out.append(f"- {c['id']}, {h['utc'][:10]} {where}, commit {h['commit']}: {said}. {after} "
+                       f"([history](evidence/{c['id']}/history.jsonl))")
+    return out
+
+
 def build():
     book, rows_in = claims()
     rows, failed = [], []
@@ -40,7 +68,9 @@ def build():
     live = f"\n**[Try it live]({book['live']})**\n" if book["live"] else ""
     lines = [f"# {book['name']}", "", book["line"], live, f"## Score: {passed} of {total} proven", "",
              "| Claim | Target | Result | Proof |", "|---|---|---|---|", *rows, "",
-             "## What failed", "", *(failed or ["Nothing recorded as failed."]), "",
+             "## What failed", "", *(failed or ["No claim is failing now."]), "",
+             "Earlier failures, kept from each claim's history:", "",
+             *(earlier_failures(rows_in) or ["None."]), "",
              "## Check it yourself", "", "```", "python scripts/proofs.py EV-07", "```", "",
              "Every line above is written by `scripts/scorecard.py` from the [evidence](evidence) folder.", ""]
     return "\n".join(lines)

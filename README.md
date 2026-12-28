@@ -26,7 +26,17 @@ Opens old Microsoft Publisher files and proves each one still looks and reads th
 
 ## What failed
 
-Nothing recorded as failed.
+No claim is failing now.
+
+Earlier failures, kept from each claim's history:
+
+- EV-01, 2026-12-28 on the Sprite, commit b3d786a: Page did not load for a signed-out visitor: HTTP 200. Passed on the Sprite on 2026-12-28. ([history](evidence/EV-01/history.jsonl))
+- EV-06, 2026-12-28 on the Sprite, commit 141fef6: The bench run stopped before EV-06 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-06/history.jsonl))
+- EV-07, 2026-12-28 on the Sprite, commit 141fef6: The bench run stopped before EV-07 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-07/history.jsonl))
+- EV-08, 2026-12-28 on the Sprite, commit 141fef6: The bench run stopped before EV-08 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-08/history.jsonl))
+- EV-09, 2026-12-28 on the Sprite, commit 141fef6: The bench run stopped before EV-09 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-09/history.jsonl))
+- EV-10, 2026-12-28 on the Sprite, commit 141fef6: The bench run stopped before EV-10 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-10/history.jsonl))
+- EV-11, 2026-12-28 on the Sprite, commit 141fef6: The bench run stopped before EV-11 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-11/history.jsonl))
 
 ## Check it yourself
 
