@@ -75,7 +75,7 @@ def plain(pub, out, say=print):
                 got.raise_for_status()
                 (out / f"page{number}.png").write_bytes(got.content)
                 pages.append(f"page{number}.png")
-            say(f"Plain conversion of {pub.name}: {state['pages']} pages.")
+            say(f"Plain conversion of {pub.name}: {state['pages']} page{'s' if state['pages'] != 1 else ''}.")
             return {"pages": state["pages"], "shown": pages}
     finally:
         try:

@@ -20,11 +20,12 @@
     <li class="score-item" id="f{{ i.box_id }}">
       <div class="score-head">
         <h2>{{ i.file }}</h2>
-        <p class="claim-target">{% if i.meant %}Built to show {{ i.meant }}.{% else %}No note came with this file.{% endif %} {{ i.pages }} page{{ "s" if i.pages != 1 }}{% if i.pages > i.shown|length %}, the first {{ i.shown|length }} shown{% endif %}.</p>
+        <p class="claim-target">{% if i.meant %}Built to show {{ i.meant }}.{% else %}No note came with this file.{% endif %}
+          {% if i.problem %}LibreOffice made no page for it: {{ i.problem }}{% else %}{{ i.pages }} page{{ "s" if i.pages != 1 }}{% if i.pages > i.shown|length %}, the first {{ i.shown|length }} shown{% endif %}.{% endif %}</p>
       </div>
-      <div class="score-pages">
+      {% if i.shown %}<div class="score-pages">
         {% for page in i.shown %}<a href="/blind/{{ i.box_id }}/{{ page }}"><img src="/blind/{{ i.box_id }}/{{ page }}" alt="Page {{ loop.index }} of {{ i.file }}, plain conversion" loading="lazy"></a>{% endfor %}
-      </div>
+      </div>{% else %}<p class="score-empty">There is no page to look at.</p>{% endif %}
       <div class="score-buttons">
         {% for word in ("good", "bad") %}
         <form method="post" action="/score/{{ i.box_id }}/{{ word }}"><button type="submit" class="btn btn-small score-{{ word }}{% if i.score == word %} picked{% endif %}"{% if locked %} disabled{% endif %}>{{ word|capitalize }}</button></form>

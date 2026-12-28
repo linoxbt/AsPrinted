@@ -1,6 +1,6 @@
 """Proofs that run on the keeper Sprite and fork real benches.
 
-    python scripts/keeper_proofs.py EV-02|EV-03|EV-04|EV-05|EV-12
+    python scripts/keeper_proofs.py EV-02|EV-03|EV-04|EV-05|EV-12|EV-14
 """
 import hashlib
 import json
@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from keeper import box, forks, inbox, jobs  # noqa: E402
+from keeper import blind, box, forks, inbox, jobs, runs  # noqa: E402
 
 SAMPLE = ROOT / "samples" / "publisher" / "SampleNewsletter.pub"
 OUTSIDE = ["https://example.com", "https://pypi.org/simple/", "https://api.anthropic.com", "https://1.1.1.1", "http://neverssl.com"]
@@ -147,6 +147,43 @@ def ev12():
     return result["original_unchanged"] and len(saved) == 3
 
 
+def ev14():
+    """Stamp the files a person has already scored, then compare. Only a bad page stamped Verified fails it."""
+    limits = (ROOT / "engine" / "limits.json").read_bytes()
+    if not json.loads(limits)["note"].startswith("Frozen"):
+        print("RESULT The limits are not frozen, so no new file was stamped.")
+        return False
+    scored = sorted(blind.scores().items(), key=lambda kv: kv[1]["file"].lower())
+    if len(scored) < 10:
+        print(f"RESULT Only {len(scored)} files are scored. The test needs at least 10, so nothing was stamped.")
+        return False
+    blind.lock()
+    print(f"limits.json sha256 {hashlib.sha256(limits).hexdigest()}, scores locked before the first stamp.")
+    rows = []
+    for box_id, s in scored:
+        run_id = runs.submit_box(box_id, s["file"])
+        while (run := runs.get(run_id))["status"] not in ("done", "failed"):
+            jobs.keep_awake(True)  # a run releases the hold when it ends; this test still has files to go
+            time.sleep(5)
+        stamp = run["receipt"]["stamp"] if run["status"] == "done" else "no stamp: " + (run["error"] or "the run failed")
+        rows.append({"file": s["file"], "sha256": s["sha256"], "person": s["score"], "stamp": stamp,
+                     "why": (run["receipt"] or {}).get("why", [])})
+        print(f"{s['file']:42s} person: {s['score']:5s} stamp: {stamp}")
+    jobs.keep_awake(False)
+    out = ROOT / "evidence" / "EV-14"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "scores.json").write_text(json.dumps(rows, indent=1))
+    worst = [r for r in rows if r["person"] == "bad" and r["stamp"] == "Verified"]
+    good = [r for r in rows if r["person"] == "good"]
+    bad = [r for r in rows if r["person"] == "bad"]
+    stamped = lambda group, word: sum(1 for r in group if r["stamp"] == word)
+    print("RESULT", f"{len(worst)} bad pages stamped Verified, out of {len(bad)} bad and {len(good)} good. "
+          f"Good: {stamped(good, 'Verified')} Verified, {stamped(good, 'Repaired')} Repaired, {stamped(good, 'Needs your eyes')} Needs your eyes. "
+          f"Bad: {stamped(bad, 'Repaired')} Repaired, {stamped(bad, 'Needs your eyes')} Needs your eyes. "
+          f"{sum(1 for r in rows if r['stamp'].startswith('no stamp'))} got no stamp.")
+    return not worst
+
+
 if __name__ == "__main__":
-    proof = {"EV-02": ev02, "EV-03": ev03, "EV-04": ev04, "EV-05": ev05, "EV-12": ev12}.get(sys.argv[1] if len(sys.argv) > 1 else "")
+    proof = {"EV-02": ev02, "EV-03": ev03, "EV-04": ev04, "EV-05": ev05, "EV-12": ev12, "EV-14": ev14}.get(sys.argv[1] if len(sys.argv) > 1 else "")
     sys.exit(__doc__ if proof is None else (0 if proof() else 1))

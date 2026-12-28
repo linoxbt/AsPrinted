@@ -102,7 +102,12 @@ def make(client, box_id, name, say):
     with tempfile.TemporaryDirectory() as work:
         pub = Path(work) / name
         pub.write_bytes(data)
-        made = jobs.plain(pub, folder(box_id), say=say)
+        try:
+            made = jobs.plain(pub, folder(box_id), say=say)
+        except jobs.JobError as e:
+            # LibreOffice made nothing for some files. That is a result too: the person sees there is no page.
+            folder(box_id).mkdir(parents=True, exist_ok=True)
+            made = {"pages": 0, "shown": [], "problem": str(e).split(": ", 1)[-1]}
     meta = {"box_id": box_id, "file": name, "sha256": hashlib.sha256(data).hexdigest(), "sha1": sha1, **made}
     (folder(box_id) / "meta.json").write_text(json.dumps(meta, indent=1))
     return meta

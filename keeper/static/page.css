@@ -622,6 +622,7 @@ figure > figcaption { padding: 0 14px; margin-top: 0.4rem; font-size: 0.75rem; c
 .score-pages { display: flex; gap: 1rem; overflow-x: auto; padding: 1.1rem 0; }
 .score-pages img { display: block; height: 22rem; width: auto; max-width: none; background: var(--paper); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8); }
 .score-buttons { display: flex; gap: 0.6rem; }
+.score-empty { margin: 1.1rem 0; padding: 2.5rem 1rem; max-width: 22rem; text-align: center; border: 1px dashed var(--line-2); border-radius: 8px; color: var(--soft); font-size: 0.875rem; }
 .score-buttons .btn { min-width: 6.5rem; background: var(--raise); color: var(--text); border: 1px solid var(--line-2); }
 .score-good.picked { background: var(--green); border-color: var(--green); color: #0B0C0E; }
 .score-bad.picked { background: var(--red); border-color: var(--red); color: #0B0C0E; }
