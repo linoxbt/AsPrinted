@@ -26,7 +26,8 @@ KEY_SHAPES = {
     "Pinecone key": rb"pcsk_[A-Za-z0-9_]{20,}",
     "Fly token": rb"FlyV1 [A-Za-z0-9+/=_,-]{20,}|fm[12]_[A-Za-z0-9+/=_-]{20,}",
     "GitHub token": rb"gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}",
-    "AWS key": rb"AKIA[0-9A-Z]{16}",
+    # A real key ID stands alone. Inside a longer run of base64, such as a font Pillow keeps as text, it is data.
+    "AWS key": rb"(?<![A-Za-z0-9+/])AKIA[0-9A-Z]{16}(?![A-Za-z0-9+/=])",
     "private key block": rb"-----BEGIN [A-Z ]*PRIVATE KEY-----",
     "Bearer header": rb"Bearer [A-Za-z0-9._~+/=-]{20,}",
     "OAuth token": rb'"(?:access|refresh)_token"\s*:\s*"[^"]{10,}"',

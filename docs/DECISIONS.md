@@ -240,3 +240,12 @@ LibreOffice puts the whole story into every linked text box. Splitting it back t
   model gave 4 plans, which scored 0.687, 0.687, 0.584 and 0.481. None beat the built-in search, so the stamp stayed
   Needs your eyes. The call used 2,204 input and 658 output tokens. On the newsletter the built-in search passes, so
   the model is never called there and the result is the same as without it.
+
+## 2026-12-28: The AWS key pattern in EV-02 matches whole words only
+
+- EV-02 failed once on commit 748531b: "2 secrets found". Both were `PIL/ImageFont.py` and its compiled copy in
+  the keeper's Python. Pillow 13.0.0 came in with the Anthropic SDK and keeps a font in that file as base64 text,
+  and part of that text reads `AKIA` and 16 capitals. That is data inside a font, not a key.
+- The pattern now needs the key ID to stand alone, with no base64 letters just before or after it. A real key ID
+  in a config file, an environment variable or quotes still matches; this was tested both ways. The failed run is
+  kept in `evidence/EV-02/history.jsonl`.
