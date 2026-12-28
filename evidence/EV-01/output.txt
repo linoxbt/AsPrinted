@@ -1,4 +1,4 @@
-GET https://http--keeper--default--lino-62.sprites.app/ with no cookies: HTTP 200, 6,194 bytes
+GET https://http--keeper--default--lino-62.sprites.app/ with no cookies: HTTP 200, 14,357 bytes
 Location header: none
 Service exposure: public
 RESULT Page loaded with no sign-in: HTTP 200 from http--keeper--default--lino-62.sprites.app
