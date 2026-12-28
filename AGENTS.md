@@ -99,8 +99,11 @@ Passing the check is the minimum.
   Don't edit the list to get past it.
 - Write errors as: what went wrong, what it means for the file, what to do next.
 
-Commit messages: a title that says what changed for the product, in plain words, under 70 characters,
-with about one change per commit. Put any detail in the body, after a blank line. No "enhance",
+Commit messages: a title that starts with the part that changed, then a short plain line about what
+changed for the product, under 70 characters in all, with about one change per commit. For example
+`desk: add blind scoring for the new files` or `evidence: record EV-02 to EV-12 on the Sprite`. Parts
+are words like site, desk, bench, keeper, engine, box, evidence, docs and scripts. Put any detail in the
+body, after a blank line. No "enhance",
 "refactor for clarity" or "comprehensive update". Never rename existing commits: the evidence points at
 their IDs. Never commit code you haven't run.
 
