@@ -145,3 +145,21 @@ pass together.
 
 LibreOffice puts the whole story into every linked text box. Splitting it back took colliding words from
 49.9% to 0% on the four-page sample. Font changes alone left 123 on page one.
+
+## 2026-12-28: The desk, the proof page, and holding back the trick
+
+- The public site still runs only the public samples, as the spec says. Files of your own go to the desk, a second
+  Sprite service named `desk` on the keeper (port 8081, `keeper/desk.sh`). Its exposure is `authenticated`, so a
+  signed-out visitor is sent to the Sprites sign-in page. The desk adds uploads and the Box inbox. Its runs are marked
+  `upload` or `box` in the queue and the public address answers 404 for them.
+- Both addresses share one SQLite queue. Only the public service runs the worker, so there is still one fork at a time.
+  The worker looks for new runs every 3 seconds, because the desk adds them from its own process.
+- An upload is kept as sealed bytes until the bench takes it, and deleted when the run ends.
+- The proof page now shows every record: command, exit code, machine, time, commit, attachments, full output and every
+  earlier try, failures included. The stamps page was removed; its limits table moved to the proof page.
+- Lino chose to keep the saved picture and saved words out of public view until the entry is submitted. `QUIET` in
+  `keeper/web.py` does that on the public address only. Held-back lines on the proof page are counted, not dropped
+  silently. Set it to False on 1 January.
+- 2026-12-28 21:47 UTC to the next morning: the Box connector's sign-in had run out and Fly's gateway answered
+  `oauth_unreachable`. It came back without a reconnect. The Box page now says when this happens and links to the
+  connector in the Fly dashboard.
