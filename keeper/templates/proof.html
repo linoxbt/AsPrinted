@@ -2,19 +2,67 @@
 {% block title %}Proof: AsPrinted{% endblock %}
 {% block body %}
   {% with eyebrow="Proof", heading=proven ~ " of " ~ claims|length ~ " claims proven.", soft="Counted only on the Sprite.",
-     lead="Each claim has one test. A test only counts when it passed on the Sprite. A pass on a laptop is shown as Rehearsed." %}
+     lead="Every claim we make has one test. This page shows everything each test recorded: the command, where and when it ran, the code it ran, its full output and every earlier try, failures included. A pass on a laptop is shown as Rehearsed and doesn't count." %}
   {% include "head.html" %}
   {% endwith %}
+
+  <section class="block block-flush" aria-labelledby="yourself-title">
+    <div class="yourself">
+      <h2 id="yourself-title">Check one yourself.</h2>
+      <p>Every test is in the code. Run one and it prints a line that starts with RESULT. It exits with 0 only when the target is met.</p>
+      <pre class="mono">python scripts/proofs.py EV-07</pre>
+      <p>Only <span class="mono">scripts/record.py</span> writes the records shown here. Nobody types them in.</p>
+    </div>
+  </section>
+
+  {% if failed %}
+  <section class="block block-flush" aria-labelledby="failed-title">
+    <h2 class="proof-h" id="failed-title">What failed along the way.</h2>
+    <p class="proof-note">Failed tries are kept. These claims failed at least once before the newest run.</p>
+    <ul class="failed-list">
+      {% for c in failed %}
+      {% for h in c.history if not h.passed %}
+      <li><a href="#{{ c.id }}" class="mono">{{ c.id }}</a> <span class="mono">{{ h.utc }}, {{ h.where }}, {{ h.commit }}</span> {{ h.result }}</li>
+      {% endfor %}
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
 
   <section class="block block-flush" aria-label="Claims">
     <ol class="claims">
       {% for c in claims %}
-      <li class="claim">
+      <li class="claim" id="{{ c.id }}">
         <span class="claim-id mono">{{ c.id }}</span>
         <div class="claim-text">
           <h2>{{ c.claim }}</h2>
           <p class="claim-target">Target: {{ c.target }}</p>
-          {% if c.run %}<p class="claim-result mono">{{ c.run.result }}</p>{% endif %}
+          {% if c.run %}<p class="claim-result mono">{{ c.run.result }}</p>{% else %}<p class="claim-result">This test has not been run yet, so the claim is not on the scorecard.</p>{% endif %}
+          {% if c.run %}
+          <details class="record">
+            <summary>Everything recorded for {{ c.id }}</summary>
+            <dl class="record-facts mono">
+              <dt>Command</dt><dd>{{ c.run.command }}</dd>
+              <dt>Exit code</dt><dd>{{ c.run.exit_code }}</dd>
+              <dt>Where</dt><dd>{{ "the Sprite" if c.run.where == "sprite" else "a laptop" }}, machine {{ c.run.machine }}</dd>
+              <dt>When</dt><dd>{{ c.run.utc }} UTC, {{ c.run.seconds }} s</dd>
+              <dt>Code</dt><dd>commit {{ c.run.commit }}{% if c.run.uncommitted_changes %}, with changes not yet committed{% endif %}</dd>
+              {% for name, print in (c.run.files or {}).items() %}<dt>Attached</dt><dd>{{ name }}, sha256 {{ print }}</dd>{% endfor %}
+            </dl>
+            <p class="app-label mono">Output</p>
+            <pre class="output mono">{{ c.output|join("\n") }}</pre>
+            {% if c.held_back %}<p class="proof-note">{{ c.held_back }} line{{ "s" if c.held_back != 1 }} of this output {{ "are" if c.held_back != 1 else "is" }} held back until 1 January, because {{ "they describe" if c.held_back != 1 else "it describes" }} how the check works.</p>{% endif %}
+            <p class="app-label mono">Every try, newest first</p>
+            <div class="table-wrap"><table class="ledger tries">
+              <thead><tr><th scope="col">When</th><th scope="col">Where</th><th scope="col">Code</th><th scope="col">Result</th></tr></thead>
+              <tbody>
+                {% for h in c.history %}
+                <tr class="{{ 'try-fail' if not h.passed }}"><td class="mono">{{ h.utc }}</td><td class="mono">{{ h.where }}</td><td class="mono">{{ h.commit }}</td><td>{{ "Passed. " if h.passed else "Failed. " }}{{ h.result }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table></div>
+          </details>
+          {% endif %}
         </div>
         <div class="claim-mark">
           <span class="mark mark-{{ c.mark|lower|replace(' ', '-') }} mono">{{ c.mark }}</span>
@@ -23,5 +71,25 @@
       </li>
       {% endfor %}
     </ol>
+  </section>
+
+  <section class="block" id="limits" aria-labelledby="limits-title">
+    <h2 class="proof-h" id="limits-title">The limits every stamp is measured against.</h2>
+    {% if quiet %}
+    <p class="proof-note">The limits name what each file is checked against, so they are held back until 1 January. They are read from <span class="mono">engine/limits.json</span>, which is frozen once the first new file is scored.</p>
+    {% else %}
+    <p class="proof-note">Read from <span class="mono">engine/limits.json</span> each time this page loads. Missing any one of them means Needs your eyes.</p>
+    <div class="table-wrap"><table class="ledger limits">
+      <thead><tr><th scope="col">Check</th><th scope="col">Verified</th><th scope="col">Repaired</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Picture match on page one</th><td>at least {{ limits.min_score }}</td><td>at least {{ limits.min_score }}</td></tr>
+        <tr><th scope="row">Weakest area of page one</th><td>at least {{ "%.2f"|format(limits.min_weakest_area) }}</td><td>at least {{ "%.2f"|format(limits.min_weakest_area) }}</td></tr>
+        <tr><th scope="row">Words on top of other words</th><td>{{ limits.max_collision_pct_verified }}%</td><td>at most {{ limits.max_collision_pct_repaired }}%</td></tr>
+        <tr><th scope="row">Words hidden behind a picture</th><td>at most {{ limits.max_covered_pct }}%</td><td>at most {{ limits.max_covered_pct }}%</td></tr>
+        <tr><th scope="row">Saved words missing</th><td>at most {{ limits.max_lost_words_pct }}%</td><td>at most {{ limits.max_lost_words_pct }}%</td></tr>
+        <tr><th scope="row">Dark part of the saved picture</th><td>at least {{ limits.min_picture_dark_pct }}%</td><td>at least {{ limits.min_picture_dark_pct }}%</td></tr>
+      </tbody>
+    </table></div>
+    {% endif %}
   </section>
 {% endblock %}

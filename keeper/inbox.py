@@ -14,7 +14,7 @@ def waiting(client):
     return [e for e in box.items(client, inbox) if e["type"] == "file" and e["name"].lower().endswith(".pub")]
 
 
-def rescue(client, entry, say=print, plans=(), tries=24):
+def rescue(client, entry, out, say=print, plans=(), tries=24):
     before = box.info(client, entry["id"])
     data, sha1 = box.download(client, entry["id"])
     if sha1 != before["sha1"]:
@@ -23,13 +23,13 @@ def rescue(client, entry, say=print, plans=(), tries=24):
     with tempfile.TemporaryDirectory() as work:
         pub = Path(work) / entry["name"]
         pub.write_bytes(data)
-        receipt = jobs.rescue(pub, Path(work) / "out", say=say, plans=plans, tries=tries)
+        receipt = jobs.rescue(pub, out, say=say, plans=plans, tries=tries)
         stem = Path(entry["name"]).stem
         rescued = box.folder(client, box.RESCUED)
         target = box.new_folder(client, rescued, stem)
         saved = []
         for source, name in SAVE.items():
-            path = Path(work) / "out" / source
+            path = Path(out) / source
             if not path.exists():
                 raise box.BoxError(f"The bench did not make {source}, so nothing more was saved for {entry['name']}.")
             saved.append(box.upload(client, target["id"], name.format(stem=stem), path.read_bytes()))
@@ -43,6 +43,6 @@ def rescue(client, entry, say=print, plans=(), tries=24):
 if __name__ == "__main__":
     with box.client() as c:
         for entry in waiting(c):
-            result = rescue(c, entry)
+            result = rescue(c, entry, Path(tempfile.mkdtemp()))
             print(json.dumps({"file": entry["name"], "stamp": result["receipt"]["stamp"],
                               "original_unchanged": result["original_unchanged"]}))

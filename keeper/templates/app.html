@@ -5,15 +5,16 @@
 {% block page %}
 {%- set nav = [
   ("check", "/app", "Stamp a file", '<path d="M4 2.5h6l3 3v8H4z"/><path d="M10 2.5v3h3"/><path d="M6.5 10.5l1.5 1.5 3-3"/>'),
+  ("files", "/app/files", "Your files", '<path d="M8 11V3"/><path d="M5 6l3-3 3 3"/><path d="M2.5 10.5v3h11v-3"/>'),
+  ("box", "/app/box", "Box", '<path d="M2 5l6-3 6 3v6l-6 3-6-3z"/><path d="M2 5l6 3 6-3M8 8v6"/>'),
   ("runs", "/app/runs", "Runs", '<path d="M3 4h10M3 8h10M3 12h10"/><circle cx="1" cy="4" r=".4"/><circle cx="1" cy="8" r=".4"/><circle cx="1" cy="12" r=".4"/>'),
-  ("stamps", "/app/stamps", "Stamps", '<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/>'),
   ("proof", "/app/proof", "Proof", '<path d="M3 8.5l3 3 7-7"/>'),
   ("how", "/app/how", "How it checks", '<path d="M8 1.5v13M1.5 8h13"/><circle cx="8" cy="8" r="4"/>'),
-]|rejectattr("0", "in", ["how"] if quiet else [])|list -%}
+]|rejectattr("0", "in", (["how"] if quiet else []) + ([] if private else ["box"]))|list -%}
 <div class="shell">
   <aside class="rail" id="rail" aria-label="AsPrinted app">
     <div class="rail-top">
-      <a class="logo rail-logo" href="/"><img src="/static/mark.svg" alt="" width="24" height="24"><span>AsPrinted</span></a>
+      <a class="logo rail-logo" href="{{ '/app' if private else '/' }}"><img src="/static/mark.svg" alt="" width="24" height="24"><span>AsPrinted</span></a>
       <button class="rail-toggle" id="rail-toggle" type="button" aria-controls="rail" aria-expanded="true" aria-label="Fold the sidebar">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M6 2.5v11"/><path d="M10.5 6L8.5 8l2 2"/></svg>
       </button>
@@ -34,8 +35,9 @@
     </div>
     {% endif %}
     <div class="rail-foot">
+      {% if private %}<p class="rail-desk">The desk. Only people signed in to this Fly account can open it.</p>{% endif %}
       <p class="mono"><b>{{ left }}</b> of {{ per_day }} runs left today</p>
-      <a href="/">Back to the site</a>
+      {% if private %}{% if other %}<a href="{{ other }}/">The public site</a>{% endif %}{% else %}<a href="/">Back to the site</a>{% endif %}
     </div>
   </aside>
   <div class="rail-shade" id="rail-shade"></div>

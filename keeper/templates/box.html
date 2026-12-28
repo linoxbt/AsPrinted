@@ -1,0 +1,34 @@
+{% extends "app.html" %}
+{% block title %}Box: AsPrinted{% endblock %}
+{% block body %}
+  {% with eyebrow="Box", heading="Files waiting in your Box inbox.", soft=none,
+     lead="These are the Publisher files in AsPrinted/Inbox. Checking one saves its PDF, editable copy and receipt to a new folder in AsPrinted/Rescued. The file in the inbox is never changed." %}
+  {% include "head.html" %}
+  {% endwith %}
+  <section class="block block-flush" aria-label="Inbox">
+    {% if problem %}
+    <div class="problem-box" role="alert">
+      <p>{{ problem }}</p>
+      {% if manage %}<p><a class="btn btn-light" href="{{ manage }}" rel="noreferrer">Reconnect Box in the Fly dashboard</a></p>{% endif %}
+    </div>
+    {% elif waiting %}
+    <div class="table-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Changed</th><th scope="col"></th></tr></thead>
+      <tbody>
+        {% for e in waiting %}
+        <tr>
+          <th scope="row">{{ e.name }}</th>
+          <td class="mono">{{ "{:,}".format(e.size) }} bytes</td>
+          <td class="mono">{{ e.modified_at[:10] }}</td>
+          <td><form method="post" action="/box/{{ e.id }}?name={{ e.name|urlencode }}"><button class="btn btn-small" type="submit">Check and save to Box</button></form></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="none">The inbox is empty. Put a .pub file in AsPrinted/Inbox in Box, then reload this page.</p>
+    {% endif %}
+  </section>
+{% endblock %}

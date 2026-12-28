@@ -134,7 +134,8 @@ def ev12():
         if entry is None:
             entry = box.upload(client, folder, SAMPLE.name, sample)
             print(f"Put {SAMPLE.name} in AsPrinted/Inbox for this test.")
-        result = inbox.rescue(client, entry, say=lambda line: print("  ", line))
+        with tempfile.TemporaryDirectory() as out:
+            result = inbox.rescue(client, entry, out, say=lambda line: print("  ", line))
     before, after = result["original_before"], result["original_after"]
     saved = [f"{e['name']} ({e['size']:,} bytes)" for e in result["saved"]]
     print(json.dumps({"original": {"before": {k: before[k] for k in ("sha1", "size", "modified_at")} | {"version": before["file_version"]["id"]},

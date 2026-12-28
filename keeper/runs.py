@@ -1,6 +1,7 @@
-"""Runs started from the public page. Only the public sample files can be chosen, never an upload.
+"""The run queue. The public page can only start the public sample files. Uploads and Box files come from the
+desk, which stays behind Fly's sign-in, and their runs are never shown on the public page.
 
-The Free plan fits one fork at a time, so runs wait in a SQLite queue and one worker takes them in order.
+The Free plan fits one fork at a time, so every run waits in one SQLite queue and one worker takes them in order.
 """
 import json
 import secrets
@@ -10,7 +11,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import forks, jobs
+from . import box, forks, inbox, jobs
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "samples" / "publisher"
@@ -19,6 +20,7 @@ SAMPLES = ROOT / "samples" / "publisher"
 NOT_SHOWN = {"60685.pub", "SampleBrochure.pub"}
 DATA = Path.home() / "data"
 MAX_WAITING = 4
+MAX_UPLOAD = 30 * 1024 * 1024
 # Forks don't carry the template's spend limit, so the public page caps how many it starts in a day.
 PER_DAY = 120
 KEEP_RUNS = 60
@@ -42,6 +44,10 @@ def db():
     con.row_factory = sqlite3.Row
     con.execute("""create table if not exists runs (id text primary key, file text, status text, created real,
                    started real, finished real, lines text default '[]', receipt text, error text)""")
+    have = {r[1] for r in con.execute("pragma table_info(runs)")}
+    if "source" not in have:
+        con.execute("alter table runs add column source text default 'sample'")
+        con.execute("alter table runs add column box_id text")
     return con
 
 
@@ -49,20 +55,48 @@ def folder(run_id):
     return DATA / "runs" / run_id
 
 
-def submit(file):
-    if file not in samples():
-        raise ValueError("Pick one of the sample files on the page.")
+def queue(file, source="sample", box_id=None, data=None):
     with write, db() as con:
         waiting = con.execute("select count(*) from runs where status in ('queued', 'running')").fetchone()[0]
         if waiting > MAX_WAITING:
             raise Busy(f"{waiting} files are already waiting. Each takes about two minutes, so try again in a few minutes.")
         today = used_today(con)
         if today >= PER_DAY:
-            raise Busy(f"The page has checked {today} files in the last 24 hours, which is its daily limit. Try again later.")
+            raise Busy(f"{today} files were checked in the last 24 hours, which is the daily limit. Try again later.")
         run_id = secrets.token_hex(6)
-        con.execute("insert into runs (id, file, status, created) values (?, ?, 'queued', ?)", (run_id, file, time.time()))
+        if data is not None:
+            upload(run_id).parent.mkdir(parents=True, exist_ok=True)
+            upload(run_id).write_bytes(data)
+        con.execute("insert into runs (id, file, status, created, source, box_id) values (?, ?, 'queued', ?, ?, ?)",
+                    (run_id, file, time.time(), source, box_id))
     wake.set()
     return run_id
+
+
+def submit(file):
+    if file not in samples():
+        raise ValueError("Pick one of the sample files on the page.")
+    return queue(file)
+
+
+def submit_upload(name, data):
+    """The bytes are kept sealed until the bench takes them. The keeper never opens them."""
+    name = Path(name.replace("\\", "/")).name.strip()
+    if not name.lower().endswith(".pub"):
+        raise ValueError(f"{name or 'That file'} is not a Publisher file. Pick a file whose name ends in .pub.")
+    if not data:
+        raise ValueError(f"{name} is empty, so there is nothing to check. Pick the file again.")
+    if len(data) > MAX_UPLOAD:
+        raise ValueError(f"{name} is {len(data) // 1048576} MB. Files up to 30 MB can be checked here.")
+    return queue(name, "upload", data=data)
+
+
+def submit_box(file_id, name):
+    return queue(name, "box", box_id=file_id)
+
+
+def upload(run_id):
+    return DATA / "uploads" / f"{run_id}.pub"
 
 
 def used_today(con=None):
@@ -97,17 +131,22 @@ def get(run_id):
     return run
 
 
-def recent(limit=10):
+def only(public):
+    return "and source = 'sample'" if public else ""
+
+
+def recent(limit=10, public=True):
     with db() as con:
-        rows = con.execute("select id, file, finished, receipt from runs where status = 'done' order by finished desc limit ?",
-                           (limit,)).fetchall()
-    return [{"id": r["id"], "file": r["file"], "finished": r["finished"], **json.loads(r["receipt"])} for r in rows]
+        rows = con.execute(f"select id, file, finished, receipt, source from runs where status = 'done' {only(public)} "
+                           "order by finished desc limit ?", (limit,)).fetchall()
+    return [{"id": r["id"], "file": r["file"], "finished": r["finished"], "source": r["source"], **json.loads(r["receipt"])}
+            for r in rows]
 
 
-def counts():
+def counts(public=True):
     """How many of the runs still kept here got each stamp."""
     with db() as con:
-        rows = con.execute("select receipt from runs where status = 'done'").fetchall()
+        rows = con.execute(f"select receipt from runs where status = 'done' {only(public)}").fetchall()
     out = {}
     for r in rows:
         word = json.loads(r["receipt"])["stamp"]
@@ -118,7 +157,8 @@ def counts():
 def latest(file="SampleNewsletter.pub"):
     """The newest finished run of one file, so the top of the page shows a real result, not a mock-up."""
     with db() as con:
-        row = con.execute("select id from runs where status = 'done' and file = ? order by finished desc limit 1", (file,)).fetchone()
+        row = con.execute("select id from runs where status = 'done' and source = 'sample' and file = ? "
+                          "order by finished desc limit 1", (file,)).fetchone()
     return get(row["id"]) if row else None
 
 
@@ -132,16 +172,25 @@ def say(run_id):
 
 def work_one():
     with write, db() as con:
-        row = con.execute("select id, file from runs where status = 'queued' order by created limit 1").fetchone()
+        row = con.execute("select id, file, source, box_id from runs where status = 'queued' order by created limit 1").fetchone()
         if row is None:
             return False
         con.execute("update runs set status = 'running', started = ? where id = ?", (time.time(), row["id"]))
     run_id = row["id"]
     try:
-        receipt = jobs.rescue(SAMPLES / row["file"], folder(run_id), say=say(run_id))
-        status, error, receipt = "done", None, json.dumps(summary(receipt))
-    except Exception as e:  # the visitor sees what went wrong, and the file gets no stamp
+        if row["source"] == "box":
+            with box.client() as client:
+                saved = inbox.rescue(client, {"id": row["box_id"], "name": row["file"]}, folder(run_id), say=say(run_id))
+            receipt = {**summary(saved["receipt"]), "box_folder": saved["folder"]["name"],
+                       "original_unchanged": saved["original_unchanged"]}
+        else:
+            pub = upload(run_id) if row["source"] == "upload" else SAMPLES / row["file"]
+            receipt = summary(jobs.rescue(pub, folder(run_id), say=say(run_id)))
+        status, error, receipt = "done", None, json.dumps(receipt)
+    except Exception as e:  # the person sees what went wrong, and the file gets no stamp
         status, error, receipt = "failed", f"The run stopped: {e}", None
+    finally:
+        upload(run_id).unlink(missing_ok=True)
     with write, db() as con:
         con.execute("update runs set status = ?, error = ?, receipt = ?, finished = ? where id = ?",
                     (status, error, receipt, time.time(), run_id))
@@ -163,7 +212,7 @@ def worker():
         try:
             if not work_one():
                 tidy()
-                wake.wait(30)
+                wake.wait(3)  # the desk queues runs from its own process, so the worker looks again every few seconds
                 wake.clear()
         except Exception as e:  # keep the queue alive; the failed run already carries its own error
             print("worker:", type(e).__name__, e, flush=True)

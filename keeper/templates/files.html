@@ -1,0 +1,46 @@
+{% extends "app.html" %}
+{% block title %}Your files: AsPrinted{% endblock %}
+{% block scripts %}{{ super() }}{% if private %}<script src="/static/files.js" defer></script>{% endif %}{% endblock %}
+{% block body %}
+  {% if private %}
+  {% with eyebrow="Your files", heading="Check a file of your own.", soft=none,
+     lead="Pick a Publisher file from your phone or computer. It goes straight to a fresh computer with no internet, which checks it and is then deleted. Your file is not kept after the check." %}
+  {% include "head.html" %}
+  {% endwith %}
+  <section class="check-pick">
+    <form id="upload" class="finder" autocomplete="off">
+      <label class="finder-field drop" id="drop">
+        <svg class="finder-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 11V3" stroke="currentColor" stroke-width="1.3"/><path d="M5 6l3-3 3 3" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 10.5v3h11v-3" stroke="currentColor" stroke-width="1.3"/></svg>
+        <span class="drop-text" id="drop-text">Choose a .pub file</span>
+        <input type="file" id="pick" accept=".pub,application/x-mspublisher,application/vnd.ms-publisher" class="visually-hidden">
+      </label>
+      <div class="finder-row">
+        <p class="hint">Up to {{ most }} MB. About two minutes for a short newsletter.</p>
+        <button type="submit" id="send" class="btn btn-light btn-go" disabled>Check this file</button>
+      </div>
+    </form>
+    <p class="problem" id="problem" role="alert" hidden></p>
+  </section>
+  <section class="block block-flush notes" aria-label="What happens to the file">
+    <ul class="plain-list">
+      <li>The keeper passes the file along as it is. It never opens it.</li>
+      <li>The results open on the Stamp a file page: the stamp, page one before and after, the PDF and the editable copy.</li>
+      <li>Runs of your own files show only here on the desk, never on the public site.</li>
+      <li>To keep the results in Box as well, put the file in AsPrinted/Inbox and use the Box page.</li>
+    </ul>
+  </section>
+  {% else %}
+  {% with eyebrow="Your files", heading="Your own files go to the desk.", soft=none,
+     lead="The public site only checks the sample files. Files of your own are checked on the desk, a private copy of this app. It asks for a Fly sign-in, so a stranger can't send it a file and nobody else sees your results." %}
+  {% include "head.html" %}
+  {% endwith %}
+  <section class="block block-flush notes">
+    {% if other %}<p><a class="btn btn-light" href="{{ other }}/app/files">Open the desk</a></p>{% endif %}
+    <ul class="plain-list">
+      <li>Only people signed in to the Fly account that runs this Sprite can open the desk.</li>
+      <li>On the desk you can send a file from your phone or computer, or check the files in your Box inbox.</li>
+      <li>To see how a check goes without signing in, <a href="/app">stamp a sample file</a>.</li>
+    </ul>
+  </section>
+  {% endif %}
+{% endblock %}

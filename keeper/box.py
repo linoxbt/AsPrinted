@@ -18,13 +18,22 @@ class BoxError(RuntimeError):
     pass
 
 
+def find():
+    return json.loads(subprocess.run(["sprite-env", "connectors", "find", "box"], capture_output=True,
+                                     text=True, timeout=30).stdout or "{}")
+
+
 def gateway():
     """The connection is looked up each time, so a reconnected Box account keeps working."""
-    found = json.loads(subprocess.run(["sprite-env", "connectors", "find", "box"], capture_output=True,
-                                      text=True, timeout=30).stdout or "{}")
+    found = find()
     if found.get("match") != "connected":
         raise BoxError("Box is not connected to this Sprite. Connect it in the Fly dashboard, then try again.")
     return found["connector"]["gateway_base_url"]
+
+
+def manage_url():
+    """Where the owner reconnects Box when its sign-in runs out."""
+    return (find().get("connector") or {}).get("manage_url")
 
 
 def client():
@@ -32,6 +41,9 @@ def client():
 
 
 def check(reply, what):
+    if reply.status_code == 401 or "oauth" in reply.text[:300]:
+        raise BoxError(f"Box would not let this Sprite {what}, because the Box sign-in has run out. "
+                       "No file was read or changed. Reconnect Box in the Fly dashboard, then try again.")
     if reply.status_code >= 400:
         raise BoxError(f"Box refused to {what} (HTTP {reply.status_code}): {reply.text[:300]}")
     return reply
