@@ -163,3 +163,22 @@ LibreOffice puts the whole story into every linked text box. Splitting it back t
 - The Box connector's token ran out at 21:47 UTC on 27 December. On 28 December the gateway answered
   `oauth_unreachable` for several minutes, then worked again without a reconnect. The Box page now says when this happens and links to the
   connector in the Fly dashboard.
+
+## 2026-12-28: Blind scoring for EV-14, and engine proofs on a bench
+
+- `engine/limits.json` is frozen as of today, before any new file was scored.
+- The bench has a third step, `POST /plain`: LibreOffice's conversion and nothing else, no checks and no stamp.
+  It was copied onto `bench-template` and saved as checkpoint v3:
+
+  ```
+  fly sprites file push -s bench-template -p bench/app.py /home/sprite/asprinted/bench/app.py
+  fly sprites exec -s bench-template -- sprite-env services restart bench
+  fly sprites checkpoint create -s bench-template --comment "bench service with /plain for blind scoring"
+  ```
+
+- The desk's Score new files page asks for plain pages of each file in `AsPrinted/New files`. They are made through
+  the run queue, one fresh bench per file, so they never need a second fork while a visitor's run is going. The page
+  shows only those pages and each file's own note, and saves good or bad. The scores lock before the engine stamps
+  the first of these files.
+- EV-06 to EV-11 open .pub files, so on the Sprite they run on a bench: `scripts/on_bench.py` puts the proof in the
+  same queue, the worker forks a bench and runs `scripts/proofs.py` there, and `record.py` on the keeper records it.

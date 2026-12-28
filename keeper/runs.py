@@ -20,7 +20,7 @@ SAMPLES = ROOT / "samples" / "publisher"
 NOT_SHOWN = {"60685.pub", "SampleBrochure.pub"}
 DATA = Path.home() / "data"
 MAX_WAITING = 4
-MAX_UPLOAD = 30 * 1024 * 1024
+MAX_UPLOAD = 25 * 1024 * 1024  # the bench takes up to 25 MB
 # Forks don't carry the template's spend limit, so the public page caps how many it starts in a day.
 PER_DAY = 120
 KEEP_RUNS = 60
@@ -57,8 +57,8 @@ def folder(run_id):
 
 def queue(file, source="sample", box_id=None, data=None):
     with write, db() as con:
-        waiting = con.execute("select count(*) from runs where status in ('queued', 'running')").fetchone()[0]
-        if waiting > MAX_WAITING:
+        waiting = con.execute("select count(*) from runs where status in ('queued', 'running') and source != 'blind'").fetchone()[0]
+        if waiting > MAX_WAITING and source not in ("blind", "proof"):
             raise Busy(f"{waiting} files are already waiting. Each takes about two minutes, so try again in a few minutes.")
         today = used_today(con)
         if today >= PER_DAY:
@@ -87,7 +87,7 @@ def submit_upload(name, data):
     if not data:
         raise ValueError(f"{name} is empty, so there is nothing to check. Pick the file again.")
     if len(data) > MAX_UPLOAD:
-        raise ValueError(f"{name} is {len(data) // 1048576} MB. Files up to 30 MB can be checked here.")
+        raise ValueError(f"{name} is {len(data) // 1048576} MB. Files up to 25 MB can be checked here.")
     return queue(name, "upload", data=data)
 
 
@@ -99,9 +99,14 @@ def upload(run_id):
     return DATA / "uploads" / f"{run_id}.pub"
 
 
+def queued_box_ids(source):
+    with db() as con:
+        return {r[0] for r in con.execute("select box_id from runs where source = ? and status in ('queued', 'running')", (source,))}
+
+
 def used_today(con=None):
     with (con or db()) as c:
-        return c.execute("select count(*) from runs where created > ?", (time.time() - 86400,)).fetchone()[0]
+        return c.execute("select count(*) from runs where created > ? and source != 'blind'", (time.time() - 86400,)).fetchone()[0]
 
 
 def summary(receipt):
@@ -132,7 +137,8 @@ def get(run_id):
 
 
 def only(public):
-    return "and source = 'sample'" if public else ""
+    # Plain conversions for blind scoring and proof runs carry no stamp, so no list of runs shows them.
+    return "and source = 'sample'" if public else "and source not in ('blind', 'proof')"
 
 
 def recent(limit=10, public=True):
@@ -172,13 +178,22 @@ def say(run_id):
 
 def work_one():
     with write, db() as con:
-        row = con.execute("select id, file, source, box_id from runs where status = 'queued' order by created limit 1").fetchone()
+        # A person waiting at a page goes ahead of the plain conversions made for blind scoring.
+        row = con.execute("select id, file, source, box_id from runs where status = 'queued' "
+                          "order by source = 'blind', created limit 1").fetchone()
         if row is None:
             return False
         con.execute("update runs set status = 'running', started = ? where id = ?", (time.time(), row["id"]))
     run_id = row["id"]
     try:
-        if row["source"] == "box":
+        if row["source"] == "blind":
+            from . import blind  # blind imports this module, so it is loaded here, not at the top
+            with box.client() as client:
+                made = blind.make(client, row["box_id"], row["file"], say(run_id))
+            receipt = {"file": row["file"], "pages": made["pages"], "stamp": None}
+        elif row["source"] == "proof":
+            receipt = {**jobs.proof(row["file"], say(run_id)), "stamp": None}
+        elif row["source"] == "box":
             with box.client() as client:
                 saved = inbox.rescue(client, {"id": row["box_id"], "name": row["file"]}, folder(run_id), say=say(run_id))
             receipt = {**summary(saved["receipt"]), "box_folder": saved["folder"]["name"],

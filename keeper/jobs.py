@@ -15,9 +15,9 @@ class JobError(RuntimeError):
     pass
 
 
-def keep_awake(on):
+def keep_awake(on, hold="15m"):
     """A Sprite sleeps 30 seconds after its last request, and a job's background work doesn't count."""
-    subprocess.run(["sprite-env", "keep-awake", *(["--for", "15m"] if on else ["--release"])],
+    subprocess.run(["sprite-env", "keep-awake", *(["--for", hold] if on else ["--release"])],
                    capture_output=True, timeout=30)
 
 
@@ -31,6 +31,58 @@ def wait(client, url, until, started):
         if state["status"] in until:
             return state
         time.sleep(2)
+
+
+def proof(claim, say=print, timeout_s=2700):
+    """Run one engine proof on a fresh bench, because only a bench may open a .pub file."""
+    name, made = forks.new_name(), False
+    keep_awake(True, "60m")
+    try:
+        made = bool(forks.fork(name))
+        say(f"Forked a clean bench for {claim}.")
+        status, output = forks.run_on(name, ["/bin/sh", "-c", f"cd /home/sprite/asprinted && .venv/bin/python scripts/proofs.py {claim}"],
+                                      timeout_s=timeout_s)
+        return {"exit": status, "output": output, "bench": name}
+    finally:
+        try:
+            if made:
+                forks.destroy(name)
+                say("Bench destroyed.")
+        finally:
+            keep_awake(False)
+
+
+def plain(pub, out, say=print):
+    """Only LibreOffice's conversion, on a fresh bench, with no checks and no stamp. A person judges these pages
+    before the engine sees the file, so nothing here may hint at what the stamp would be."""
+    pub, out, started = Path(pub), Path(out), time.time()
+    name, made = forks.new_name(), False
+    keep_awake(True)
+    try:
+        made = bool(forks.fork(name))
+        with httpx.Client(base_url=forks.bench_url(name), timeout=90) as bench:
+            reply = bench.post("/plain", params={"name": pub.name}, content=pub.read_bytes(),
+                               headers={"Content-Type": "application/octet-stream"})
+            reply.raise_for_status()
+            job = reply.json()["id"]
+            state = wait(bench, f"/job/{job}", {"done", "failed"}, started)
+            if state["status"] == "failed":
+                raise JobError(state["lines"][-1])
+            out.mkdir(parents=True, exist_ok=True)
+            pages = []
+            for number in range(1, min(state["pages"], 8) + 1):
+                got = bench.get(f"/job/{job}/file/plain-page{number}.png")
+                got.raise_for_status()
+                (out / f"page{number}.png").write_bytes(got.content)
+                pages.append(f"page{number}.png")
+            say(f"Plain conversion of {pub.name}: {state['pages']} pages.")
+            return {"pages": state["pages"], "shown": pages}
+    finally:
+        try:
+            if made:
+                forks.destroy(name)
+        finally:
+            keep_awake(False)
 
 
 def rescue(pub, out, say=print, plans=(), tries=24):

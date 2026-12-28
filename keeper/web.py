@@ -5,6 +5,7 @@ uploads and Box added. It runs as its own Sprite service that stays behind Fly's
 never reaches it, and its runs are never shown on the public site.
 """
 import json
+import re
 import sys
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -15,7 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import box, inbox, runs
+from . import blind, box, inbox, runs
 
 HERE = Path(__file__).parent
 EVIDENCE = runs.ROOT / "evidence"
@@ -141,6 +142,48 @@ def make(private=False):
             problem = str(e)
         return app_page(request, "box", waiting=waiting, problem=problem, manage=manage)
 
+    @app.get("/app/score")
+    def score_page(request: Request):
+        if not private:
+            raise HTTPException(404, "Scoring is only on the desk.")
+        new, problem = [], None
+        try:
+            new = blind.waiting()
+        except (box.BoxError, OSError, ValueError) as e:
+            problem = str(e)
+        items = blind.items()
+        return app_page(request, "score", items=items, new=new, problem=problem, locked=blind.locked(),
+                        done=sum(1 for i in items if i["score"]))
+
+    @app.post("/score/start")
+    def score_start():
+        if not private:
+            raise HTTPException(404, "Scoring is only on the desk.")
+        for e in blind.waiting():
+            runs.queue(e["name"], "blind", box_id=e["id"])
+        return RedirectResponse("/app/score", status_code=303)
+
+    @app.post("/score/{box_id}/{word}")
+    def score_one(box_id: str, word: str):
+        if not private:
+            raise HTTPException(404, "Scoring is only on the desk.")
+        if not box_id.isdigit() or not (blind.folder(box_id) / "meta.json").exists():
+            raise HTTPException(404, "There is no file to score with that number.")
+        try:
+            blind.score(box_id, word)
+        except ValueError as e:
+            raise HTTPException(409, str(e))
+        return RedirectResponse(f"/app/score#f{box_id}", status_code=303)
+
+    @app.get("/blind/{box_id}/{name}")
+    def blind_page(box_id: str, name: str):
+        if not private or not box_id.isdigit() or not re.fullmatch(r"page[1-8]\.png", name):
+            raise HTTPException(404, "No such page.")
+        path = blind.folder(box_id) / name
+        if not path.exists():
+            raise HTTPException(404, "No such page.")
+        return FileResponse(path, media_type="image/png")
+
     @app.get("/app/how")
     def how(request: Request):
         if quiet:
@@ -178,7 +221,7 @@ def make(private=False):
         if not private:
             raise HTTPException(404, "Uploads are only on the desk.")
         if int(request.headers.get("content-length") or 0) > runs.MAX_UPLOAD:
-            return JSONResponse({"error": f"{name} is larger than 30 MB, so it can't be checked here."}, status_code=413)
+            return JSONResponse({"error": f"{name} is larger than 25 MB, so it can't be checked here."}, status_code=413)
         try:
             return {"id": runs.submit_upload(name, await request.body())}
         except ValueError as e:

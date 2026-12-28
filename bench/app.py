@@ -10,7 +10,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 
-from engine.render import page_png
+from engine.render import page_count, page_png, soffice
 from engine.run import look, repair
 
 MAX_BYTES = 25 * 1024 * 1024
@@ -46,6 +46,15 @@ def do_look(state):
     state["status"] = "done" if state["job"]["done"] else "looked"
 
 
+def do_plain(state):
+    """LibreOffice's conversion and nothing else: no checks and no stamp, so a person can judge the page blind."""
+    made = soffice(state["path"], "pdf", state["out"])
+    made.rename(state["out"] / "plain.pdf")
+    state["pages"] = page_count(state["out"] / "plain.pdf")
+    state["lines"].append(f"Converted with LibreOffice: {state['pages']} pages.")
+    state["status"] = "done"
+
+
 def do_repair(state):
     repair(state["job"], state["plans"], state["tries"])
     state["status"] = "done"
@@ -56,8 +65,7 @@ def healthz():
     return {"ok": True}
 
 
-@app.post("/look")
-async def start_look(request: Request, name: str):
+async def take(request, name, step, status):
     if not re.fullmatch(r"[\w .()-]{1,120}\.pub", name, re.I):
         raise HTTPException(400, "The file name must end in .pub and use plain letters and numbers.")
     body = await request.body()
@@ -70,9 +78,19 @@ async def start_look(request: Request, name: str):
     folder.mkdir(parents=True)
     path = folder / name
     path.write_bytes(body)
-    jobs[job_id] = {"status": "looking", "lines": [], "path": path, "out": folder / "out"}
-    threading.Thread(target=run, args=(job_id, do_look), daemon=True).start()
+    jobs[job_id] = {"status": status, "lines": [], "path": path, "out": folder / "out"}
+    threading.Thread(target=run, args=(job_id, step), daemon=True).start()
     return {"id": job_id}
+
+
+@app.post("/look")
+async def start_look(request: Request, name: str):
+    return await take(request, name, do_look, "looking")
+
+
+@app.post("/plain")
+async def start_plain(request: Request, name: str):
+    return await take(request, name, do_plain, "converting")
 
 
 @app.post("/repair/{job_id}")
@@ -96,7 +114,7 @@ def job_status(job_id: str):
     state = jobs.get(job_id)
     if state is None:
         raise HTTPException(404, "No such job on this bench.")
-    reply = {"status": state["status"], "lines": state["lines"]}
+    reply = {"status": state["status"], "lines": state["lines"], "pages": state.get("pages")}
     if "job" in state:
         reply["receipt"] = state["job"]["receipt"]
     return reply
@@ -105,13 +123,19 @@ def job_status(job_id: str):
 @app.get("/job/{job_id}/file/{name}")
 def job_file(job_id: str, name: str):
     state = jobs.get(job_id)
-    if state is None or name not in FILES:
+    page = re.fullmatch(r"plain-page([1-8])\.png", name)
+    if state is None or (name not in FILES and not page):
         raise HTTPException(404, "No such file.")
-    source, kind = FILES[name]
+    source, kind = FILES.get(name) or ("plain.pdf", "image/png")
     path = state["out"] / source
     if not path.exists():
         raise HTTPException(404, "This job has not made that file.")
-    if name.endswith("-page1.png"):
+    if page:
+        number = int(page.group(1))
+        if number > page_count(path):
+            raise HTTPException(404, "The plain conversion has fewer pages than that.")
+        path = page_png(path, number, 100)
+    elif name.endswith("-page1.png"):
         path = page_png(path, 1, 100)
     download = name.endswith((".pdf", ".odg"))
     return FileResponse(path, media_type=kind, filename=name if download else None,

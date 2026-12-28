@@ -612,3 +612,21 @@ figure > figcaption { padding: 0 14px; margin-top: 0.4rem; font-size: 0.75rem; c
   .record-facts dd { margin-bottom: 0.5rem; }
   #limits .table-wrap { margin: 1.2rem 1.5rem 0; }
 }
+
+/* Blind scoring on the desk. */
+.score-count { color: var(--soft); font-size: 0.8125rem; margin-bottom: 1.2rem; }
+.score-count b { color: var(--text); }
+.score-list { list-style: none; margin: 0; padding: 0 0 4rem; }
+.score-item { padding: 1.6rem 2.5rem; border-top: 1px solid var(--line); }
+.score-head h2 { font-size: 1rem; letter-spacing: -0.01em; max-width: none; overflow-wrap: anywhere; }
+.score-pages { display: flex; gap: 1rem; overflow-x: auto; padding: 1.1rem 0; }
+.score-pages img { display: block; height: 22rem; width: auto; max-width: none; background: var(--paper); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8); }
+.score-buttons { display: flex; gap: 0.6rem; }
+.score-buttons .btn { min-width: 6.5rem; background: var(--raise); color: var(--text); border: 1px solid var(--line-2); }
+.score-good.picked { background: var(--green); border-color: var(--green); color: #0B0C0E; }
+.score-bad.picked { background: var(--red); border-color: var(--red); color: #0B0C0E; }
+.score-buttons .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+@media (max-width: 820px) {
+  .score-item { padding: 1.4rem 1.5rem; }
+  .score-pages img { height: 17rem; }
+}

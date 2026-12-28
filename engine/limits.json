@@ -1,5 +1,5 @@
 {
-  "note": "Provisional. Set on 21 sample files on 2026-12-27. Freeze before scoring any new file.",
+  "note": "Frozen on 2026-12-28, before any new file was scored. Set on the 21 sample files on 2026-12-27. Changing a limit now means writing down why and rerunning every proof.",
   "min_score": 0.84,
   "min_weakest_area": 0.50,
   "min_picture_dark_pct": 1.0,

@@ -1,0 +1,38 @@
+{% extends "app.html" %}
+{% block title %}Score new files: AsPrinted{% endblock %}
+{% block body %}
+  {% with eyebrow="Score new files", heading="Is each page good or bad?", soft=none,
+     lead="These are new files nobody used while the limits were set. Each one shows only LibreOffice's plain conversion, with no stamp and no numbers. Mark a page bad if anything is broken, missing, cut off or on top of something else. Your marks are saved before the engine checks any of these files." %}
+  {% include "head.html" %}
+  {% endwith %}
+
+  <section class="block block-flush notes">
+    {% if problem %}<div class="problem-box" role="alert"><p>{{ problem }}</p></div>{% endif %}
+    <p class="score-count mono"><b>{{ done }}</b> of {{ items|length }} scored{% if locked %}. The scores are locked, because the engine has started stamping these files.{% endif %}</p>
+    {% if new %}
+    <form method="post" action="/score/start"><button class="btn btn-light" type="submit">Make the plain pages for {{ new|length }} new file{{ "s" if new|length != 1 }}</button></form>
+    <p class="hint">Each file gets its own fresh computer, about half a minute each. Reload this page to see them arrive.</p>
+    {% endif %}
+  </section>
+
+  <ol class="score-list">
+    {% for i in items %}
+    <li class="score-item" id="f{{ i.box_id }}">
+      <div class="score-head">
+        <h2>{{ i.file }}</h2>
+        <p class="claim-target">{% if i.meant %}Built to show {{ i.meant }}.{% else %}No note came with this file.{% endif %} {{ i.pages }} page{{ "s" if i.pages != 1 }}{% if i.pages > i.shown|length %}, the first {{ i.shown|length }} shown{% endif %}.</p>
+      </div>
+      <div class="score-pages">
+        {% for page in i.shown %}<a href="/blind/{{ i.box_id }}/{{ page }}"><img src="/blind/{{ i.box_id }}/{{ page }}" alt="Page {{ loop.index }} of {{ i.file }}, plain conversion" loading="lazy"></a>{% endfor %}
+      </div>
+      <div class="score-buttons">
+        {% for word in ("good", "bad") %}
+        <form method="post" action="/score/{{ i.box_id }}/{{ word }}"><button type="submit" class="btn btn-small score-{{ word }}{% if i.score == word %} picked{% endif %}"{% if locked %} disabled{% endif %}>{{ word|capitalize }}</button></form>
+        {% endfor %}
+      </div>
+    </li>
+    {% else %}
+    <li class="none">No plain pages yet.{% if new %} Press the button above to make them.{% endif %}</li>
+    {% endfor %}
+  </ol>
+{% endblock %}

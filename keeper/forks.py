@@ -10,7 +10,7 @@ import time
 import httpx
 
 TEMPLATE = "bench-template"
-CHECKPOINT = "v2"
+CHECKPOINT = "v3"
 PREFIX = "bench-job-"
 BRIDGE = httpx.HTTPTransport(uds="/.sprite/api.sock")
 
