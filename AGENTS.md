@@ -99,8 +99,10 @@ Passing the check is the minimum.
   Don't edit the list to get past it.
 - Write errors as: what went wrong, what it means for the file, what to do next.
 
-Commit messages: one plain line that says what changed. No "enhance", "refactor for clarity" or
-"comprehensive update". Never commit code you haven't run.
+Commit messages: a title that says what changed for the product, in plain words, under 70 characters,
+with about one change per commit. Put any detail in the body, after a blank line. No "enhance",
+"refactor for clarity" or "comprehensive update". Never rename existing commits: the evidence points at
+their IDs. Never commit code you haven't run.
 
 ## 7. How it looks
 

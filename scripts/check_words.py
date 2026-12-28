@@ -61,6 +61,10 @@ def main():
     if len(sys.argv) == 3 and sys.argv[1] == "--message":
         lines = [x for x in Path(sys.argv[2]).read_text(encoding="utf-8").splitlines() if not x.startswith("#")]
         found = [("commit message", n, why) for n, why in problems(enumerate(lines, 1))]
+        if lines and len(lines[0]) >= 70:
+            found.append(("commit message", 1, f"title is {len(lines[0])} characters, keep it under 70 and put detail in the body"))
+        if len(lines) > 1 and lines[1].strip():
+            found.append(("commit message", 2, "leave a blank line between the title and the body"))
     else:
         listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], capture_output=True, text=True, check=True).stdout.split("\n")
         files = [f for f in listed if f and f not in SKIP and not f.startswith(SKIP_DIRS) and Path(f).is_file()]
