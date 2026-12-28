@@ -1,14 +1,14 @@
 {
   "id": "EV-15",
   "passed": true,
-  "result": "A signed-out visitor stamped SampleNewsletter.pub Repaired in 139 s and downloaded the PDF",
+  "result": "A signed-out visitor stamped SampleNewsletter.pub Repaired in 151 s and downloaded the PDF",
   "command": "python scripts/public_proofs.py EV-15",
   "exit_code": 0,
   "where": "sprite",
   "machine": "keeper",
-  "utc": "2026-12-28 10:18",
-  "seconds": 139.0,
-  "commit": "b3d786a",
+  "utc": "2026-12-28 10:32",
+  "seconds": 151.1,
+  "commit": "4a493d4",
   "uncommitted_changes": false,
   "files": {}
 }
