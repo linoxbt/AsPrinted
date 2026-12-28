@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% from "macros.html" import stamp_class %}
+{% block title %}How it checks: AsPrinted{% endblock %}
+{% block body %}
+  {% with eyebrow="How it checks", heading="Two answer keys.", soft="One stamp.",
+     lead="Nothing is compared against a guess. Each file is checked against the picture and the words it saved about itself." %}
+  {% include "head.html" %}
+  {% endwith %}
+
+  <section class="block block-flush" aria-label="What it checks">
+    <div class="bento">
+      <div class="cell cell-wide">
+        <svg class="art" viewBox="0 0 240 170" aria-hidden="true">
+          <g fill="#0E0F12" stroke="#4A4C52" stroke-width="1.2">
+            <path d="M120 130 L200 90 L120 50 L40 90 Z"/>
+            <path d="M120 116 L200 76 L120 36 L40 76 Z"/>
+            <path d="M120 102 L200 62 L120 22 L40 62 Z"/>
+          </g>
+          <g stroke="#4A4C52" stroke-width="1.2"><path d="M40 62 V90 M200 62 V90 M120 102 V130"/></g>
+          <g fill="#D9A441"><rect x="104" y="54" width="5" height="5"/><rect x="113" y="58" width="5" height="5"/><rect x="122" y="54" width="5" height="5"/><rect x="113" y="50" width="5" height="5"/></g>
+        </svg>
+        <div class="cell-text">
+          <h3>The saved picture.<br>Page one, as it looked.</h3>
+          <p>Publisher kept a small picture of page one inside the file. AsPrinted compares it with the converted page, area by area.</p>
+          <a class="btn btn-dark btn-small" href="/check">See it in a run</a>
+        </div>
+      </div>
+      <div class="cell cell-tall">
+        <svg class="art art-tall" viewBox="0 0 200 220" aria-hidden="true">
+          <g fill="none" stroke="#4A4C52" stroke-width="1.2">
+            <path d="M60 40 h70 l20 20 v120 h-90 z"/><path d="M130 40 v20 h20"/>
+            <path d="M74 80 h56 M74 92 h62 M74 104 h48 M74 116 h60 M74 128 h40"/>
+            <path d="M30 18 v-10 h10 M170 8 h10 v10 M30 192 v10 h10"/>
+          </g>
+          <circle cx="160" cy="178" r="26" fill="#0E0F12" stroke="#D9A441" stroke-width="1.5"/>
+          <circle cx="160" cy="178" r="16" fill="none" stroke="#D9A441" stroke-width="1.2"/>
+        </svg>
+        <div class="cell-text">
+          <h3>A stamp, not a score.</h3>
+          <p>Fixed limits in plain code turn the numbers into one of three stamps. An AI model never decides it.</p>
+        </div>
+      </div>
+      <div class="cell">
+        <svg class="art art-small" viewBox="0 0 200 110" aria-hidden="true">
+          <g stroke="#4A4C52" stroke-width="1.2" fill="none">
+            <path d="M20 22 h120 M20 40 h150 M20 58 h96 M20 76 h132 M20 94 h70"/>
+          </g>
+          <path d="M116 58 h40" stroke="#D9A441" stroke-width="3"/>
+        </svg>
+        <div class="cell-text">
+          <h3>The saved words.</h3>
+          <p>Every file kept its own copy of its words. AsPrinted counts any that went missing.</p>
+        </div>
+      </div>
+      <div class="cell">
+        <svg class="art art-small" viewBox="0 0 200 110" aria-hidden="true">
+          <g fill="none" stroke="#4A4C52" stroke-width="1.2">
+            <rect x="30" y="20" width="70" height="44"/><rect x="62" y="44" width="80" height="44"/>
+          </g>
+          <rect x="62" y="44" width="38" height="20" fill="#D9A441" opacity="0.85"/>
+        </svg>
+        <div class="cell-text">
+          <h3>Words on top of words.</h3>
+          <p>It finds text that sits on other text, or hides behind a picture, after conversion.</p>
+        </div>
+      </div>
+    </div>
+    <div class="trio">
+      <div><h3>Repairs it can try.</h3><p>Text that ran through linked boxes is split back out. Other fonts and widths are tried.</p></div>
+      <div><h3>Keeps the best one.</h3><p>Each try is scored the same way. The version that matches best is the one you get.</p></div>
+      <div><h3>Says what failed.</h3><p>When a check fails or can't run, the stamp is Needs your eyes, with the reason listed.</p></div>
+    </div>
+  </section>
+
+  <section class="about" aria-labelledby="about-title">
+    <div class="about-art">
+      <img src="/static/answer-key.png" alt="The small picture of page one saved inside SampleNewsletter.pub, printed as dots" width="576" height="822">
+    </div>
+    <div class="about-text">
+      <p class="eyebrow">The answer key</p>
+      <h2 id="about-title">Publisher left this picture inside the file.</h2>
+      <p>This is the saved picture from the sample newsletter, 97 by 138 pixels. It is small, but it shows where every
+        heading, picture and column belongs. A converted page that drifts from it gets caught.</p>
+      <a class="btn btn-light" href="/check">See the newsletter checked</a>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="steps-title">
+    <div class="block-head">
+      <div>
+        <p class="eyebrow">Three steps</p>
+        <h2 id="steps-title">From an old file <span>to a stamped one.</span></h2>
+      </div>
+      <p class="side">The keeper never opens a file itself. Each one is checked on a short-lived copy of a locked computer.</p>
+    </div>
+    {% set rec = latest.receipt if latest else none %}
+    {% set a = (rec.after or rec.before) if rec else none %}
+    <div class="steps">
+      <div class="step">
+        <div class="mini">
+          <div class="mini-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono">bench-job</span></div>
+          <ul class="mini-lines mono">
+            <li><span>File</span><b>{{ latest.file if latest else "SampleNewsletter.pub" }}</b></li>
+            <li><span>Internet</span><b>off</b></li>
+            <li><span>Accounts</span><b>none</b></li>
+            <li><span>After</span><b>deleted</b></li>
+          </ul>
+        </div>
+        <p class="step-no mono">Step 01</p>
+        <h3>A fresh copy.</h3>
+        <p>A new copy of a locked computer is made for this one file, with no internet and no access to any account.</p>
+      </div>
+      <div class="step">
+        <div class="mini">
+          <div class="mini-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono">checks</span></div>
+          {% if a and a.page_one %}
+          <ul class="mini-lines mono">
+            <li><span>Picture match</span><b>{{ "%.3f"|format(a.page_one.score) }}</b></li>
+            <li><span>Words missing</span><b>{{ "{:,}".format(a.words_lost.missing) if a.words_lost else "?" }}</b></li>
+            <li><span>Words on top</span><b>{{ "%.1f"|format(a.collision_pct) }}%</b></li>
+            <li><span>Behind a picture</span><b>{{ "%.1f"|format(a.covered_pct) }}%</b></li>
+          </ul>
+          {% else %}
+          <p class="mini-empty">The newest numbers show here after a run.</p>
+          {% endif %}
+        </div>
+        <p class="step-no mono">Step 02</p>
+        <h3>Four checks.</h3>
+        <p>The converted file is measured against the saved picture and the saved words, then repaired and measured again.</p>
+      </div>
+      <div class="step">
+        <div class="mini mini-stamp">
+          {% if rec %}
+          <span class="stamp {{ stamp_class(rec.stamp) }}">{{ rec.stamp }}</span>
+          {% else %}
+          <span class="stamp verified">Verified</span>
+          {% endif %}
+          <div class="mini-files mono"><span>PDF</span><span>Editable copy</span><span>Receipt</span></div>
+        </div>
+        <p class="step-no mono">Step 03</p>
+        <h3>A stamp and a receipt.</h3>
+        <p>You get the stamp, a PDF, an editable copy and a receipt that lists every number behind the stamp.</p>
+      </div>
+    </div>
+  </section>
+{% endblock %}

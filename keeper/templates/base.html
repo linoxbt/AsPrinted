@@ -1,0 +1,56 @@
+{%- set nav = [("check", "/check", "Stamp a file"), ("how", "/how", "How it checks"), ("stamps", "/stamps", "Stamps"), ("runs", "/runs", "Runs"), ("proof", "/proof", "Proof")] -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %}</title>
+<meta name="description" content="{% block about %}AsPrinted checks an old Microsoft Publisher file against the picture and the words it saved, then stamps it Verified, Repaired or Needs your eyes.{% endblock %}">
+<link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/page.css">
+{% block scripts %}{% endblock %}
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="logo" href="/"><img src="/static/mark.svg" alt="" width="26" height="26"><span>AsPrinted</span></a>
+    <nav class="bar-links" aria-label="Pages">
+      {% for key, href, label in nav %}<a href="{{ href }}"{% if page == key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+    <a class="btn btn-light btn-small" href="/check">Stamp a file</a>
+  </div>
+  <nav class="tabs-mobile" aria-label="Pages">
+    {% for key, href, label in nav %}<a href="{{ href }}"{% if page == key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+</header>
+
+<main class="frame">
+{% block body %}{% endblock %}
+
+  <footer class="foot">
+    <div class="foot-grid">
+      <div class="foot-lead">
+        <p class="foot-line">Old Publisher files, checked against themselves.</p>
+        <a class="btn btn-dark btn-small" href="/check">Stamp a file</a>
+      </div>
+      <div>
+        <p class="app-label mono">Pages</p>
+        <ul>{% for key, href, label in nav %}<li><a href="{{ href }}">{{ label }}</a></li>{% endfor %}</ul>
+      </div>
+      <div>
+        <p class="app-label mono">The rules</p>
+        <ul><li>Originals are never changed</li><li>No internet on the checking computer</li><li>An AI model never decides a stamp</li></ul>
+      </div>
+      <div class="foot-mark" aria-hidden="true"><img src="/static/mark.svg" alt="" width="120" height="120"></div>
+    </div>
+    <div class="foot-base mono">
+      <span>Sample files from the Apache POI project, Apache License 2.0.</span>
+      <span>Every number on these pages comes from a real run.</span>
+    </div>
+    <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </footer>
+</main>
+</body>
+</html>

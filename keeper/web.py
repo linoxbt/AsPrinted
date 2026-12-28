@@ -1,4 +1,6 @@
-"""The public page. Anyone can stamp one of the public sample files and watch it happen."""
+"""The public pages. Anyone can stamp one of the public sample files and watch it happen."""
+import json
+import sys
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,6 +13,10 @@ from fastapi.templating import Jinja2Templates
 from . import runs
 
 HERE = Path(__file__).parent
+sys.path.insert(0, str(runs.ROOT))
+from scripts.scorecard import claims  # noqa: E402
+
+LIMITS = json.loads((runs.ROOT / "engine" / "limits.json").read_text())
 
 
 @asynccontextmanager
@@ -34,10 +40,40 @@ async def headers(request: Request, call_next):
     return reply
 
 
+def page(request, name, **extra):
+    common = {"page": name, "per_day": runs.PER_DAY, "left": max(0, runs.PER_DAY - runs.used_today())}
+    return pages.TemplateResponse(request, f"{name}.html", {**common, **extra})
+
+
 @app.get("/")
-def index(request: Request):
-    return pages.TemplateResponse(request, "index.html", {"samples": runs.samples(), "recent": runs.recent(), "latest": runs.latest(),
-                                                              "per_day": runs.PER_DAY, "left": max(0, runs.PER_DAY - runs.used_today())})
+def home(request: Request):
+    return page(request, "home", samples=runs.samples(), latest=runs.latest())
+
+
+@app.get("/check")
+def check(request: Request):
+    return page(request, "check", samples=runs.samples(), recent=runs.recent(), latest=runs.latest())
+
+
+@app.get("/how")
+def how(request: Request):
+    return page(request, "how", latest=runs.latest())
+
+
+@app.get("/stamps")
+def stamps(request: Request):
+    return page(request, "stamps", limits=LIMITS, counts=runs.counts(), recent=runs.recent(runs.KEEP_RUNS))
+
+
+@app.get("/runs")
+def history(request: Request):
+    return page(request, "runs", recent=runs.recent(runs.KEEP_RUNS), counts=runs.counts(), keep=runs.KEEP_RUNS)
+
+
+@app.get("/proof")
+def proof(request: Request):
+    book, rows = claims()
+    return page(request, "proof", claims=rows, proven=sum(c["counts"] for c in rows))
 
 
 @app.get("/healthz")

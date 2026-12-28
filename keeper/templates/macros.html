@@ -1,0 +1,2 @@
+{%- macro stamp_class(word) -%}{{ {'Verified': 'verified', 'Repaired': 'repaired'}.get(word, 'eyes') }}{%- endmacro -%}
+{%- macro words(m) -%}{{ "{:,} of {:,}".format(m.words_lost.missing, m.words_lost.stored) if m.words_lost else "Couldn't read" }}{%- endmacro -%}

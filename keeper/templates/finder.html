@@ -1,0 +1,19 @@
+{%- set quick = ["SampleNewsletter.pub", "Sample.pub", "LinkAt10.pub"] -%}
+<form id="start" class="finder" autocomplete="off">
+  <label class="finder-field">
+    <svg class="finder-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 1.5h6l3 3v10h-9z" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 1.5v3h3" stroke="currentColor" stroke-width="1.3"/></svg>
+    <span class="visually-hidden">Sample file</span>
+    <select id="file" name="file">
+      {% for name in samples %}<option value="{{ name }}"{% if name == "SampleNewsletter.pub" %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="finder-row">
+    <div class="chips" role="group" aria-label="Quick picks">
+      {% for name in quick if name in samples %}<button type="button" class="chip" data-file="{{ name }}">{{ name }}</button>{% endfor %}
+    </div>
+    <button type="submit" id="go" class="btn btn-light btn-go">Stamp this file</button>
+  </div>
+</form>
+<p class="hint">{{ samples|length }} public test files from the Apache POI project. About two minutes each, one at a time.
+  <span class="mono">{{ left }}</span> of {{ per_day }} runs left today.</p>
+<p class="problem" id="problem" role="alert" hidden></p>

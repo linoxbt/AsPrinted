@@ -104,6 +104,17 @@ def recent(limit=10):
     return [{"id": r["id"], "file": r["file"], "finished": r["finished"], **json.loads(r["receipt"])} for r in rows]
 
 
+def counts():
+    """How many of the runs still kept here got each stamp."""
+    with db() as con:
+        rows = con.execute("select receipt from runs where status = 'done'").fetchall()
+    out = {}
+    for r in rows:
+        word = json.loads(r["receipt"])["stamp"]
+        out[word] = out.get(word, 0) + 1
+    return out
+
+
 def latest(file="SampleNewsletter.pub"):
     """The newest finished run of one file, so the top of the page shows a real result, not a mock-up."""
     with db() as con:

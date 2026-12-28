@@ -105,7 +105,7 @@ function result(run, fresh) {
   $("dl-pdf").href = base + "rescued.pdf";
   $("dl-odg").href = base + "rescued.odg";
   $("dl-receipt").href = base + "receipt.json";
-  $("link").href = `/?run=${run.id}#checker`;
+  $("link").href = `/check?run=${run.id}`;
   $("info-none").hidden = true;
   $("result").hidden = false;
 }
@@ -162,6 +162,8 @@ for (const chip of document.querySelectorAll(".chip")) chip.addEventListener("cl
 $("file").addEventListener("change", () => pick($("file").value));
 pick($("file").value);
 
+const onChecker = Boolean($("app"));
+
 for (const tab of document.querySelectorAll(".tab")) {
   tab.addEventListener("click", () => {
     for (const other of document.querySelectorAll(".tab")) {
@@ -175,7 +177,7 @@ for (const tab of document.querySelectorAll(".tab")) {
 for (const a of document.querySelectorAll("[data-run]")) {
   a.addEventListener("click", (event) => {
     event.preventDefault();
-    history.replaceState(null, "", `/?run=${a.dataset.run}#checker`);
+    history.replaceState(null, "", `/check?run=${a.dataset.run}`);
     clear();
     follow(a.dataset.run, false);
   });
@@ -185,12 +187,14 @@ $("start").addEventListener("submit", async (event) => {
   event.preventDefault();
   $("problem").hidden = true;
   $("go").disabled = true;
-  shown = null;
-  clear();
-  $("window-title").textContent = $("file").value;
-  status("waiting");
-  $("slip-head").textContent = "Sending the file to the keeper";
-  $("checker").scrollIntoView();
+  if (onChecker) {
+    shown = null;
+    clear();
+    $("window-title").textContent = $("file").value;
+    status("waiting");
+    $("slip-head").textContent = "Sending the file to the keeper";
+    $("checker").scrollIntoView();
+  }
   try {
     const reply = await fetch("/runs", {
       method: "POST",
@@ -199,18 +203,29 @@ $("start").addEventListener("submit", async (event) => {
     });
     const body = await reply.json();
     if (!reply.ok) throw new Error(body.error);
-    history.replaceState(null, "", `/?run=${body.id}#checker`);
+    if (!onChecker) {
+      location.href = `/check?run=${body.id}&new=1`;
+      return;
+    }
+    history.replaceState(null, "", `/check?run=${body.id}`);
     follow(body.id, true);
   } catch (error) {
     $("problem").textContent = error.message || "The keeper didn't answer. Check your connection and press the button again.";
     $("problem").hidden = false;
-    $("top").scrollIntoView();
-    $("slip-head").textContent = "Nothing running";
-    status("idle");
     $("go").disabled = false;
+    if (onChecker) {
+      $("start").scrollIntoView();
+      $("slip-head").textContent = "Nothing running";
+      status("idle");
+    }
   }
 });
 
-const asked = new URLSearchParams(location.search).get("run");
-const first = asked && /^[0-9a-f]{12}$/.test(asked) ? asked : $("app").dataset.latest;
-if (first) follow(first, false);
+if (onChecker) {
+  const query = new URLSearchParams(location.search);
+  const asked = query.get("run");
+  const first = asked && /^[0-9a-f]{12}$/.test(asked) ? asked : $("app").dataset.latest;
+  // A run started from the home page arrives with new=1, so its stamp is pressed when it lands.
+  if (first) follow(first, query.has("new"));
+  if (query.has("new")) history.replaceState(null, "", `/check?run=${first}`);
+}

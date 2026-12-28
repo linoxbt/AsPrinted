@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "macros.html" import stamp_class %}
+{% block title %}Stamp a file: AsPrinted{% endblock %}
+{% block scripts %}<script src="/static/page.js" defer></script>{% endblock %}
+{% block body %}
+  {% with eyebrow="Stamp a file", heading="Watch a real file get stamped.", soft=none,
+     lead="Pick one of the public sample files. A fresh computer with no internet checks it while you watch, then it is deleted." %}
+  {% include "head.html" %}
+  {% endwith %}
+  <section class="check-pick">
+    {% include "finder.html" %}
+  </section>
+
+  <section class="block block-app" id="checker" aria-label="The checker">
+    <div class="app" id="app" data-latest="{{ latest.id if latest else '' }}">
+      <aside class="app-side">
+        <div class="app-side-head"><img src="/static/mark.svg" alt="" width="20" height="20"><span>Runs</span></div>
+        <p class="app-label mono">Recent</p>
+        {% if recent %}
+        <ul class="app-runs">
+          {% for r in recent[:8] %}
+          <li><a href="/check?run={{ r.id }}" data-run="{{ r.id }}"><i class="dot {{ stamp_class(r.stamp) }}" aria-hidden="true"></i><span>{{ r.file }}</span></a></li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="app-none">No runs yet.</p>
+        {% endif %}
+        <p class="app-label mono">Today</p>
+        <p class="app-count"><span class="mono">{{ left }}</span> of {{ per_day }} runs left</p>
+      </aside>
+
+      <div class="app-main">
+        <div class="app-top">
+          <span class="crumbs mono">Runs <i>/</i> <b id="window-title">nothing open</b></span>
+          <span class="status mono" id="status">idle</span>
+        </div>
+        <div class="app-work">
+          <figure class="sheet-frame">
+            <div class="crop">
+              <div class="sheet" id="sheet">
+                <p class="empty" id="empty">Pick a file above and press Stamp this file. Page one shows here when the check is done.</p>
+                <img id="page" alt="" hidden>
+                <div class="stamp-spot" id="stamp-spot"></div>
+              </div>
+            </div>
+            <figcaption id="page-caption" class="mono"></figcaption>
+          </figure>
+          <div class="slip" aria-live="polite">
+            <p class="slip-head mono" id="slip-head">Nothing running</p>
+            <ol class="lines mono" id="lines"></ol>
+          </div>
+        </div>
+      </div>
+
+      <aside class="app-info">
+        <div class="tabs" role="tablist" aria-label="Run details">
+          <button type="button" role="tab" class="tab" aria-selected="true" aria-controls="tab-numbers" id="t-numbers">Numbers</button>
+          <button type="button" role="tab" class="tab" aria-selected="false" aria-controls="tab-pictures" id="t-pictures">Pictures</button>
+          <button type="button" role="tab" class="tab" aria-selected="false" aria-controls="tab-files" id="t-files">Files</button>
+        </div>
+        <p class="info-none" id="info-none">The numbers for a run show here.</p>
+        <div id="result" hidden>
+          <div role="tabpanel" id="tab-numbers" aria-labelledby="t-numbers">
+            <p class="app-label mono">Stamp</p>
+            <p id="stamp-tag"></p>
+            <table class="numbers" id="numbers">
+              <thead><tr><th scope="col"></th><th scope="col">Plain</th><th scope="col" id="after-head">Repaired</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <ul class="why" id="why"></ul>
+            <p class="facts-line mono" id="facts"></p>
+          </div>
+          <div role="tabpanel" id="tab-pictures" aria-labelledby="t-pictures" hidden>
+            <figure><div class="crop crop-small"><img id="hidden-picture" alt="The small picture of page one saved inside the file"></div><figcaption>Saved inside the file</figcaption></figure>
+            <figure><div class="crop crop-small"><img id="plain" alt="Page one as LibreOffice converts it, with no repair"></div><figcaption>Plain conversion</figcaption></figure>
+            <figure><div class="crop crop-small"><img id="after" alt="Page one after the repair"></div><figcaption>After repair</figcaption></figure>
+          </div>
+          <div role="tabpanel" id="tab-files" aria-labelledby="t-files" hidden>
+            <ul class="downloads">
+              <li><a id="dl-pdf" download>The PDF</a></li>
+              <li><a id="dl-odg" download>The editable copy</a></li>
+              <li><a id="dl-receipt" download>The receipt</a></li>
+              <li><a id="link">Link to this run</a></li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+{% endblock %}

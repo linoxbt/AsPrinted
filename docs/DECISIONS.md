@@ -2,6 +2,23 @@
 
 One entry per choice that would surprise someone. Newest first.
 
+## 2026-12-28: One page per part, after the layout of Framer's Index template
+
+Lino turned down the first two page designs. The layout now follows Framer's free Index template
+(indexx.framer.ai): a framed column on a fine grid, a two-tone headline, a picker in the middle of the top
+section, rows of cells split by thin lines, and a large app window. Only the layout was studied, from
+screenshots of the live preview. No code was copied, and Framer has no way to export it. Index's invented
+logos, customer quote and purple colour were left out because AGENTS.md section 7 rules them out.
+
+Each part has its own page: `/` (the newest real run), `/check`, `/how`, `/stamps`, `/runs` and `/proof`.
+The stamps page reads `engine/limits.json` each time it loads. The proof page reads the same
+`claims()` function that writes the README, so the two can't disagree.
+
+The mark is a printer's registration target, drawn in Figma on a 64 unit grid, with two gold quarters.
+Printers use the target to check that plates line up, and AsPrinted checks that a file lines up with its
+own saved picture. The dot picture on `/how` (`keeper/static/answer-key.png`) is the real picture saved
+inside `SampleNewsletter.pub`, from the Apache POI samples, enlarged as dots.
+
 ## 2026-12-27: Forks have no spend limit, so the public page has a daily cap
 
 During a run, `fly sprites spend-limit bench-job-...` showed no limit, while the template has $3 and the

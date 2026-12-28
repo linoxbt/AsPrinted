@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Proof: AsPrinted{% endblock %}
+{% block body %}
+  {% with eyebrow="Proof", heading=proven ~ " of " ~ claims|length ~ " claims proven.", soft="Counted only on the Sprite.",
+     lead="Each claim has one test. A test only counts when it passed on the Sprite. A pass on a laptop is shown as Rehearsed." %}
+  {% include "head.html" %}
+  {% endwith %}
+
+  <section class="block block-flush" aria-label="Claims">
+    <ol class="claims">
+      {% for c in claims %}
+      <li class="claim">
+        <span class="claim-id mono">{{ c.id }}</span>
+        <div class="claim-text">
+          <h2>{{ c.claim }}</h2>
+          <p class="claim-target">Target: {{ c.target }}</p>
+          {% if c.run %}<p class="claim-result mono">{{ c.run.result }}</p>{% endif %}
+        </div>
+        <div class="claim-mark">
+          <span class="mark mark-{{ c.mark|lower|replace(' ', '-') }} mono">{{ c.mark }}</span>
+          {% if c.run %}<span class="claim-when mono">{{ c.run.utc[:10] }}, {{ "on the Sprite" if c.run.where == "sprite" else "on a laptop" }}</span>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+{% endblock %}

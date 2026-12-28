@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "macros.html" import stamp_class, words %}
+{% block title %}Runs: AsPrinted{% endblock %}
+{% block body %}
+  {% with eyebrow="Runs", heading="Every recent run.", soft="Newest first.",
+     lead="Each row is a real file checked on a fresh computer that was deleted afterwards. The newest " ~ keep ~ " runs are kept." %}
+  {% include "head.html" %}
+  {% endwith %}
+
+  <ul class="tally mono" aria-label="Stamps given">
+    <li><span class="dot verified" aria-hidden="true"></span>Verified <b>{{ counts.get("Verified", 0) }}</b></li>
+    <li><span class="dot repaired" aria-hidden="true"></span>Repaired <b>{{ counts.get("Repaired", 0) }}</b></li>
+    <li><span class="dot eyes" aria-hidden="true"></span>Needs your eyes <b>{{ counts.get("Needs your eyes", 0) }}</b></li>
+    <li><span class="mono">{{ left }}</span>&nbsp;of {{ per_day }} runs left today</li>
+  </ul>
+
+  <section class="block block-flush" aria-label="Runs">
+    {% if recent %}
+    <div class="table-wrap">
+    <table class="ledger runs-table">
+      <thead><tr><th scope="col">File</th><th scope="col">Stamp</th><th scope="col">Picture match</th><th scope="col">Words missing</th><th scope="col">Time</th><th scope="col">Checked</th></tr></thead>
+      <tbody>
+        {% for r in recent %}
+        {% set end = r.after or r.before %}
+        <tr>
+          <th scope="row"><a href="/check?run={{ r.id }}">{{ r.file }}</a></th>
+          <td><span class="tag {{ stamp_class(r.stamp) }}">{{ r.stamp }}</span></td>
+          <td class="mono">{% if r.before and r.before.page_one %}{{ "%.3f"|format(r.before.page_one.score) }}{% if r.after %} to {{ "%.3f"|format(r.after.page_one.score) }}{% endif %}{% else %}no picture{% endif %}</td>
+          <td class="mono">{{ words(end) if end else "" }}</td>
+          <td class="mono">{{ r.seconds|round|int }} s</td>
+          <td class="mono">{{ r.finished|when }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="none">No runs yet. <a href="/check">Stamp a file</a> to start one.</p>
+    {% endif %}
+  </section>
+{% endblock %}

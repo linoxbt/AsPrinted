@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "macros.html" import stamp_class, words %}
+{% block title %}AsPrinted: old Publisher files, checked against themselves{% endblock %}
+{% block scripts %}<script src="/static/page.js" defer></script>{% endblock %}
+{% block body %}
+  <section class="hero" id="top">
+    <div class="hero-box">
+      <p class="badge">For old Microsoft Publisher files</p>
+      <h1>Old Publisher files, <span>checked against themselves.</span></h1>
+      <p class="lead">Every <span class="mono">.pub</span> file saved a small picture of page one and its own copy of the words.
+        AsPrinted converts the file, compares, repairs what it can, and <span class="hi">stamps it.</span></p>
+      {% include "finder.html" %}
+    </div>
+  </section>
+
+  <ul class="facts mono" aria-label="Rules every run follows">
+    <li>One file per fresh computer</li>
+    <li>No internet while it checks</li>
+    <li>The original is never changed</li>
+    <li>Plain code decides the stamp</li>
+  </ul>
+
+  {% if latest and latest.receipt %}
+  {% set r = latest.receipt %}
+  <section class="latest" aria-labelledby="latest-title">
+    <a class="latest-page" href="/check?run={{ latest.id }}">
+      <div class="crop"><div class="sheet">
+        <img src="/runs/{{ latest.id }}/{{ 'rescued-page1.png' if 'rescued-page1.png' in latest.files else 'plain-page1.png' }}" alt="Page one of {{ latest.file }}, stamped {{ r.stamp }}">
+        <div class="stamp-spot"><span class="stamp {{ stamp_class(r.stamp) }}">{{ r.stamp }}</span></div>
+      </div></div>
+    </a>
+    <div class="latest-text">
+      <p class="eyebrow">The newest run</p>
+      <h2 id="latest-title">{{ latest.file }} <span>came back {{ r.stamp }}.</span></h2>
+      <p class="side-text">Checked {{ latest.finished|when }} in {{ r.seconds|round|int }} seconds, on a fresh computer that was deleted afterwards.</p>
+      {% if r.before and r.before.page_one %}
+      <table class="numbers big-numbers">
+        <thead><tr><th scope="col"></th><th scope="col">Plain</th>{% if r.after %}<th scope="col">Repaired</th>{% endif %}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Picture match</th><td>{{ "%.3f"|format(r.before.page_one.score) }}</td>{% if r.after %}<td>{{ "%.3f"|format(r.after.page_one.score) }}</td>{% endif %}</tr>
+          <tr><th scope="row">Words on top of words</th><td>{{ "%.1f"|format(r.before.collision_pct) }}%</td>{% if r.after %}<td>{{ "%.1f"|format(r.after.collision_pct) }}%</td>{% endif %}</tr>
+          <tr><th scope="row">Saved words missing</th><td>{{ words(r.before) }}</td>{% if r.after %}<td>{{ words(r.after) }}</td>{% endif %}</tr>
+        </tbody>
+      </table>
+      {% endif %}
+      <a class="btn btn-dark" href="/check?run={{ latest.id }}">Open this run</a>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="block" aria-labelledby="pages-title">
+    <div class="block-head">
+      <div>
+        <p class="eyebrow">Pages</p>
+        <h2 id="pages-title">One page <span>for each part.</span></h2>
+      </div>
+      <p class="side">Start a file, read how it is checked, or look through every run and every proof.</p>
+    </div>
+    <ol class="rows">
+      <li><a href="/check"><span class="row-name">Stamp a file</span><span class="row-say">Pick a sample file and watch a fresh computer check it.</span><span class="row-go" aria-hidden="true"></span></a></li>
+      <li><a href="/how"><span class="row-name">How it checks</span><span class="row-say">The two answer keys inside every file, and the three steps.</span><span class="row-go" aria-hidden="true"></span></a></li>
+      <li><a href="/stamps"><span class="row-name">Stamps</span><span class="row-say">What each stamp means and the exact limits behind it.</span><span class="row-go" aria-hidden="true"></span></a></li>
+      <li><a href="/runs"><span class="row-name">Runs</span><span class="row-say">Every recent run with its numbers, newest first.</span><span class="row-go" aria-hidden="true"></span></a></li>
+      <li><a href="/proof"><span class="row-name">Proof</span><span class="row-say">Each claim, the test behind it, and where that test ran.</span><span class="row-go" aria-hidden="true"></span></a></li>
+    </ol>
+  </section>
+{% endblock %}
