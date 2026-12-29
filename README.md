@@ -76,8 +76,6 @@ Fonts that worked on a Repaired file are remembered and tried on the next file t
 
 ## Try it
 
-[`docs/demo.mp4`](docs/demo.mp4) is an 86-second narrated recording of a real run on the live page, signed out.
-
 Open the [live page](https://http--keeper--default--lino-62.sprites.app/), press Open the app, pick
 `SampleNewsletter.pub` and press Stamp this file. You watch a real copy of the bench start, check the file and be
 destroyed. Then you can open the pictures, the PDF and the editable copy. The public page takes only the public
