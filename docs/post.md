@@ -6,6 +6,9 @@ Sprite run in `evidence/`: check it there before posting, and change the words i
 Post it with the narrated demo video attached. Fly's page says a video earns bonus points but does not
 change the score.
 
+Where a picture suits better, use `post-before-after.png`. It shows page one of the newsletter from the run
+in the video (`2559d4c4d5bb`), before and after, with that run's numbers.
+
 ## Short post, for X or Bluesky
 
 Under 280 characters on X and 300 on Bluesky. The address is written without https:// so it fits Bluesky; both sites still make it a link. On Bluesky, tag Fly's own Bluesky account in place of @flydotio.
