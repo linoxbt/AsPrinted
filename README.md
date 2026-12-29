@@ -132,23 +132,6 @@ Search finds a rescued sample page by the words on it. Only sample pages are add
 | No bad page is stamped Verified on new files | No bad page stamped Verified | **Pass**: 0 bad pages stamped Verified, out of 10 bad and 7 good. Good: 0 Verified, 0 Repaired, 7 Needs your eyes. Bad: 0 Repaired, 10 Needs your eyes. 0 got no stamp. All 7 pages the person scored good were flagged Needs your eyes too. | [2026-12-29, on the Sprite](evidence/EV-14/output.txt) |
 | A stranger can run it from the public page | Finished run, no sign-in | **Pass**: A signed-out visitor stamped SampleNewsletter.pub Repaired in 30 s and downloaded the PDF | [2026-12-29, on the Sprite](evidence/EV-15/output.txt) |
 
-## What failed
-
-No claim is failing now.
-
-Earlier failures, kept from each claim's history:
-
-- EV-01, 2026-12-28 on the Sprite, commit b3d786a: Page did not load for a signed-out visitor: HTTP 200. Passed on the Sprite on 2026-12-28. ([history](evidence/EV-01/history.jsonl))
-- EV-02, 2026-12-28 on the Sprite, commit 748531b: Box answered 200 through the connector. 2 secrets found in 61,108 files, apart from 21 example keys in software that came with the Sprite (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-02/history.jsonl))
-- EV-02, 2026-12-28 on the Sprite, commit 7bc57ad: Box answered 500 through the connector. 0 secrets found in 61,218 files, apart from 20 example keys in software that came with the Sprite (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-02/history.jsonl))
-- EV-02, 2026-12-29 on the Sprite, commit 7e8b574: Box answered 500 through the connector. 0 secrets found in 61,254 files, apart from 20 example keys in software that came with the Sprite (shortened). Passed on the Sprite on 2026-12-29. ([history](evidence/EV-02/history.jsonl))
-- EV-06, 2026-12-28 on the Sprite, commit 141fef6: The bench run stopped before EV-06 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-06/history.jsonl))
-- EV-07, 2026-12-28 on the Sprite, commit 141fef6: The bench run stopped before EV-07 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-07/history.jsonl))
-- EV-08, 2026-12-28 on the Sprite, commit 141fef6: The bench run stopped before EV-08 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-08/history.jsonl))
-- EV-09, 2026-12-28 on the Sprite, commit 141fef6: The bench run stopped before EV-09 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-09/history.jsonl))
-- EV-10, 2026-12-28 on the Sprite, commit 141fef6: The bench run stopped before EV-10 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-10/history.jsonl))
-- EV-11, 2026-12-28 on the Sprite, commit 141fef6: The bench run stopped before EV-11 finished: The run stopped: sprite-env sprite exec failed: sprite-env: bridge request failed status=400 (shortened). Passed on the Sprite on 2026-12-28. ([history](evidence/EV-11/history.jsonl))
-
 ## Check it yourself
 
 EV-07 needs LibreOffice (`soffice`) on the path.

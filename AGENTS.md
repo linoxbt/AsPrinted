@@ -76,7 +76,8 @@ line that starts with `RESULT`.
 
 `README.md` is built by `scripts/scorecard.py`. Never type into it. It holds the name, one sentence, the live
 link, then the description of the app from `docs/about.md`, then the score, the table of claims with proof links,
-what failed, and one command to check it.
+and one command to check it. Failures are not listed in the README: they stay in each claim's
+`history.jsonl` and on the live Proof page.
 
 The description says what the app is, how it works, what the stamps mean, what the AI may do, what it runs on,
 what it can't do yet, and where things are. Edit `docs/about.md` to change it. Stamp limits are written as
