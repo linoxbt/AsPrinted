@@ -8,7 +8,7 @@ change the score.
 
 ## Short post, for X or Bluesky
 
-Under 280 characters with the link, so it fits both. On Bluesky, tag Fly's own Bluesky account in place of @flydotio.
+Under 280 characters on X and 300 on Bluesky. The address is written without https:// so it fits Bluesky; both sites still make it a link. On Bluesky, tag Fly's own Bluesky account in place of @flydotio.
 
 > Microsoft retired Publisher in October. Free converters still open old newsletters, but the words
 > land on top of each other.
@@ -16,7 +16,7 @@ Under 280 characters with the link, so it fits both. On Bluesky, tag Fly's own B
 > I built AsPrinted on @flydotio. It repairs the page and checks its own work. On one, 98 words were
 > missing. Now none are.
 >
-> [live link]
+> http--keeper--default--lino-62.sprites.app
 
 ## Longer post, for LinkedIn or Reddit
 
@@ -35,8 +35,8 @@ Under 280 characters with the link, so it fits both. On Bluesky, tag Fly's own B
 > The original is never changed. The README is a scorecard, and every line links to its proof,
 > including the runs that failed.
 >
-> Try it live, no sign-in: [live link]
-> Code: [GitHub link]
+> Try it live, no sign-in: https://http--keeper--default--lino-62.sprites.app/
+> Code: https://github.com/linoxbt/AsPrinted---Fly.io-Hackmas-hackathon
 
 ## Form answers
 
@@ -46,7 +46,7 @@ Under 280 characters with the link, so it fits both. On Bluesky, tag Fly's own B
 | What is your agent called? | AsPrinted |
 | What does your agent do? | AsPrinted opens old Microsoft Publisher files and repairs the pages that break. It checks each page against the picture and the text that Publisher stored inside the file, and tells you which files it can't vouch for. |
 | Which connectors? | Box, Anthropic, Pinecone |
-| Link to your code | The GitHub repo, once it is public |
+| Link to your code | https://github.com/linoxbt/AsPrinted---Fly.io-Hackmas-hackathon (make it public first) |
 | Link to your demo | https://http--keeper--default--lino-62.sprites.app/ (open it signed out first) |
 | Link to your post | The post above, once it is up |
 | Anything else? | Open the app and press Stamp this file. It starts a real fork, and the newsletter takes under a minute. The README is a scorecard: every line links to its proof, including what failed. |
