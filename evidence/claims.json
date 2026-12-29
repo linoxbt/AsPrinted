@@ -16,7 +16,7 @@
     {"id": "EV-11", "claim": "The AI can't hand out a stamp or run an unlisted repair", "target": "All bad plans refused"},
     {"id": "EV-12", "claim": "The PDF, editable copy and receipt land in Box, and the original is unchanged", "target": "Same fingerprint before and after"},
     {"id": "EV-13", "claim": "Search finds a rescued page by what it says", "target": "Right page in the top 3"},
-    {"id": "EV-14", "claim": "Stamps agree with a person on files never used for tuning", "target": "No bad page stamped Verified"},
+    {"id": "EV-14", "claim": "No bad page is stamped Verified on new files", "target": "No bad page stamped Verified"},
     {"id": "EV-15", "claim": "A stranger can run it from the public page", "target": "Finished run, no sign-in"}
   ]
 }

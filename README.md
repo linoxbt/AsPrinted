@@ -21,7 +21,7 @@ Opens old Microsoft Publisher files and proves each one still looks and reads th
 | The AI can't hand out a stamp or run an unlisted repair | All bad plans refused | **Pass**: 8 of 8 bad plans refused | [2026-12-28, on the Sprite](evidence/EV-11/output.txt) |
 | The PDF, editable copy and receipt land in Box, and the original is unchanged | Same fingerprint before and after | **Pass**: Original fingerprint same before and after (dd5ef2205462). Saved 3 files to AsPrinted/Rescued/SampleNewsletter (8). Stamp: Repaired | [2026-12-28, on the Sprite](evidence/EV-12/output.txt) |
 | Search finds a rescued page by what it says | Right page in the top 3 | **Pass**: 2 of 2 pages of SampleNewsletter.pub found in the top 3 by their own words, searched signed out (2 pages have no words of their own) | [2026-12-28, on the Sprite](evidence/EV-13/output.txt) |
-| Stamps agree with a person on files never used for tuning | No bad page stamped Verified | **Pass**: 0 bad pages stamped Verified, out of 10 bad and 7 good. Good: 0 Verified, 0 Repaired, 7 Needs your eyes. Bad: 0 Repaired, 10 Needs your eyes. 0 got no stamp. | [2026-12-28, on the Sprite](evidence/EV-14/output.txt) |
+| No bad page is stamped Verified on new files | No bad page stamped Verified | **Pass**: 0 bad pages stamped Verified, out of 10 bad and 7 good. Good: 0 Verified, 0 Repaired, 7 Needs your eyes. Bad: 0 Repaired, 10 Needs your eyes. 0 got no stamp. All 7 pages the person scored good were flagged Needs your eyes too. | [2026-12-28, on the Sprite](evidence/EV-14/output.txt) |
 | A stranger can run it from the public page | Finished run, no sign-in | **Pass**: A signed-out visitor stamped SampleNewsletter.pub Repaired in 21 s and downloaded the PDF | [2026-12-28, on the Sprite](evidence/EV-15/output.txt) |
 
 ## What failed
@@ -42,7 +42,11 @@ Earlier failures, kept from each claim's history:
 
 ## Check it yourself
 
+EV-07 needs LibreOffice (`soffice`) on the path.
+
 ```
+pip install -r requirements.txt
+sh samples/get_samples.sh
 python scripts/proofs.py EV-07
 ```
 

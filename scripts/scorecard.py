@@ -51,6 +51,19 @@ def earlier_failures(rows_in):
     return out
 
 
+def blind_note():
+    """What the blind test does not show, read from its own evidence so the README can't overstate it."""
+    file = ROOT / "evidence" / "EV-14" / "scores.json"
+    if not file.exists():
+        return ""
+    good = [r for r in json.loads(file.read_text(encoding="utf-8")) if r["person"] == "good"]
+    flagged = sum(1 for r in good if r["stamp"] == "Needs your eyes")
+    if not flagged:
+        return ""
+    share = f"All {len(good)}" if flagged == len(good) else f"{flagged} of {len(good)}"
+    return f" {share} pages the person scored good were flagged Needs your eyes too."
+
+
 def build():
     book, rows_in = claims()
     rows, failed = [], []
@@ -61,7 +74,8 @@ def build():
             continue
         mark = f"**{c['mark']}**" if c["mark"] != "Rehearsed" else c["mark"]
         where = "on the Sprite" if r["where"] == "sprite" else "on a laptop"
-        rows.append(f"| {c['claim']} | {c['target']} | {mark}: {r['result']} | [{r['utc'][:10]}, {where}](evidence/{c['id']}/output.txt) |")
+        note = blind_note() if c["id"] == "EV-14" else ""
+        rows.append(f"| {c['claim']} | {c['target']} | {mark}: {r['result']}{note} | [{r['utc'][:10]}, {where}](evidence/{c['id']}/output.txt) |")
         if not r["passed"]:
             failed.append(f"- {c['claim']}: {r['result']}")
     passed, total = sum(c["counts"] for c in rows_in), len(rows_in)
@@ -71,7 +85,8 @@ def build():
              "## What failed", "", *(failed or ["No claim is failing now."]), "",
              "Earlier failures, kept from each claim's history:", "",
              *(earlier_failures(rows_in) or ["None."]), "",
-             "## Check it yourself", "", "```", "python scripts/proofs.py EV-07", "```", "",
+             "## Check it yourself", "", "EV-07 needs LibreOffice (`soffice`) on the path.", "",
+             "```", "pip install -r requirements.txt", "sh samples/get_samples.sh", "python scripts/proofs.py EV-07", "```", "",
              "Every line above is written by `scripts/scorecard.py` from the [evidence](evidence) folder.", ""]
     return "\n".join(lines)
 
