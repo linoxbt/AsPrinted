@@ -25,9 +25,9 @@ sys.path.insert(0, str(runs.ROOT))
 from scripts.scorecard import claims  # noqa: E402
 
 LIMITS = json.loads((runs.ROOT / "engine" / "limits.json").read_text())
-# The spec keeps the saved picture and saved words out of public view until the entry is submitted.
-# While QUIET is on, the public pages and the public run data leave them out. Turn it off on Friday.
-QUIET = True
+# The spec kept the saved picture and saved words out of public view until the entry was public.
+# While QUIET is on, the public pages and the public run data leave them out.
+QUIET = False
 HUSH = ("hidden picture", "stored word", "match", "thumbnail")
 HIDDEN_FILES = ("hidden-picture.png", "receipt.json")
 # These two claims count words the file stores for itself, so their whole record waits, not just some lines.
