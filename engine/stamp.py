@@ -15,7 +15,9 @@ def stamp(measured, repaired, limits=LIMITS):
         why.append("The hidden picture is almost blank, so a match proves nothing.")
     if first_page["score"] < limits["min_score"]:
         why.append(f"Picture match {first_page['score']} is under {limits['min_score']}.")
-    if first_page["weakest_area"] is None or first_page["weakest_area"] < limits["min_weakest_area"]:
+    if first_page["weakest_area"] is None:
+        why.append("No area of page one has enough on it to compare, area by area.")
+    elif first_page["weakest_area"] < limits["min_weakest_area"]:
         why.append(f"One area of page one matches only {first_page['weakest_area']}.")
     cap = limits["max_collision_pct_repaired" if repaired else "max_collision_pct_verified"]
     if measured["collision_pct"] > cap:
