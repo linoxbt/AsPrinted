@@ -6,6 +6,7 @@ touch an original.
 import hashlib
 import json
 import subprocess
+import time
 
 import httpx
 
@@ -36,8 +37,23 @@ def manage_url():
     return (find().get("connector") or {}).get("manage_url")
 
 
+class RetryReads(httpx.HTTPTransport):
+    """Box's first answer after a quiet spell is sometimes a 500, and the next one works. Reads are asked again;
+    uploads are not, so nothing is ever saved twice."""
+
+    def handle_request(self, request):
+        reply = super().handle_request(request)
+        for wait in (2, 6):
+            if request.method != "GET" or reply.status_code < 500:
+                break
+            reply.close()
+            time.sleep(wait)
+            reply = super().handle_request(request)
+        return reply
+
+
 def client():
-    return httpx.Client(base_url=gateway(), timeout=httpx.Timeout(60, connect=10))
+    return httpx.Client(base_url=gateway(), timeout=httpx.Timeout(60, connect=10), transport=RetryReads())
 
 
 def check(reply, what):

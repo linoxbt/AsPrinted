@@ -284,3 +284,11 @@ LibreOffice puts the whole story into every linked text box. Splitting it back t
   with `valid_plan()` like any other plan, and the engine still tries its own first guess before it.
 - Tested on the keeper: the newsletter rescued twice. The first run saved 8 stand-ins; the second sent them as a
   plan and was Repaired at the same 0.873.
+
+## 2026-12-29: Box reads are asked again after a 500
+
+- EV-02 failed twice, each time on the first Box call of a proof batch: Box answered 500 through the connector,
+  and a few minutes later EV-12 used Box without trouble. Four calls in a row a little later all got 200.
+- The nightly Inbox rescue makes the same kind of first call, so this was fixed in the client, not in the proof.
+  `keeper/box.py` asks again up to twice, after 2 and 6 seconds, when a read gets a 5xx. Uploads are never sent
+  again, so nothing is saved twice. Both failed runs are kept in `evidence/EV-02/history.jsonl`.
