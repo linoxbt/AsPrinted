@@ -94,7 +94,7 @@ function result(run, fresh) {
   $("numbers").hidden = !(b && b.page_one);
   $("why").replaceChildren(...(r.why || []).map((w) => line(w)));
   $("facts").textContent = `${Math.round(r.seconds)} s, LibreOffice ${r.libreoffice}, ` +
-    (r.tries ? `${r.tries} repair tries` : "no repair needed");
+    (r.tries ? `${r.tries} repair ${r.tries === 1 ? "try" : "tries"}` : "no repair needed");
 
   const pics = { "hidden-picture": "hidden-picture.png", "plain": "plain-page1.png", "after": "rescued-page1.png" };
   for (const [id, name] of Object.entries(pics)) {
