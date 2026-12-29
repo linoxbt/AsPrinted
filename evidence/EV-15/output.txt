@@ -1,9 +1,12 @@
-Start: 200 {"id":"e3e6d1d87a5d"}
+Start: 200 {"id":"cf986ac57cce"}
    Forked a clean bench.
+   Found the hidden picture.
+   98 of 1614 stored words are missing.
+   Plain conversion: match 0.772, 42.7% of words on top of words.
    Will also try the stand-ins that passed on SampleNewsletter.pub for 8 of the 8 missing fonts.
    Stamp: Repaired.
    Bench destroyed.
    Added 4 pages to search.
 PDF: HTTP 200, 309,946 bytes. Page picture: HTTP 200, 300,970 bytes
-Run page: https://http--keeper--default--lino-62.sprites.app/?run=e3e6d1d87a5d
-RESULT A signed-out visitor stamped SampleNewsletter.pub Repaired in 24 s and downloaded the PDF
+Run page: https://http--keeper--default--lino-62.sprites.app/?run=cf986ac57cce
+RESULT A signed-out visitor stamped SampleNewsletter.pub Repaired in 30 s and downloaded the PDF

@@ -22,4 +22,4 @@ Inside software that came with the Sprite image (examples in docs and tests):
    /opt/s2-default/share/s2-agents/codex/codex-resources/voice/lib/libgio-2.0.so.0 private key block
    /opt/s2-default/lib/node_modules/@earendil-works/pi-coding-agent/node_modules/@aws-sdk/nested-clients/dist-types/submodules/sts/commands/AssumeRoleCommand.d.ts AWS key
    /opt/s2-default/lib/node_modules/@earendil-works/pi-coding-agent/node_modules/@aws-sdk/nested-clients/dist-types/submodules/sts/commands/AssumeRoleWithWebIdentityCommand.d.ts AWS key
-RESULT Box answered 200 through the connector. 0 secrets found in 61,406 files, apart from 20 example keys in software that came with the Sprite image
+RESULT Box answered 200 through the connector. 0 secrets found in 61,435 files, apart from 20 example keys in software that came with the Sprite image
