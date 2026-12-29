@@ -275,3 +275,12 @@ LibreOffice puts the whole story into every linked text box. Splitting it back t
 - EV-13 searches, signed out on the public page, five longer words that appear on only one page of the newsletter,
   and needs that page in the top 3. Pages whose longer words all appear on other pages are not searched, and the
   proof says how many.
+
+## 2026-12-29: Fonts that worked are remembered
+
+- When a run ends Repaired, the keeper saves the stand-in for each missing font in `~/data/fonts.json`. Only a
+  Repaired run counts, because its fonts passed every check in `engine/stamp.py`.
+- The next file that misses any of those fonts sends them to the bench as one extra plan. The bench checks it
+  with `valid_plan()` like any other plan, and the engine still tries its own first guess before it.
+- Tested on the keeper: the newsletter rescued twice. The first run saved 8 stand-ins; the second sent them as a
+  plan and was Repaired at the same 0.873.

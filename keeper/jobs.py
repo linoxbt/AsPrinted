@@ -11,6 +11,7 @@ from . import forks, suggest
 
 DEADLINE_S = 600  # room for a second round with the model's plans
 PLANS = Path.home() / "data" / "plans"  # the model's plans for each file fingerprint, so a sample is asked once
+FONTS = Path.home() / "data" / "fonts.json"  # for each missing font, the stand-in that last passed every check
 COLLECT = ("receipt.json", "rescued.pdf", "rescued.odg", "hidden-picture.png", "plain-page1.png", "rescued-page1.png",
            "rescued-text.json")
 
@@ -100,6 +101,28 @@ def plain(pub, out, say=print):
             keep_awake(False)
 
 
+def remembered(missing, say):
+    """One plan made of the stand-ins that worked on earlier files. The bench checks it like any other plan."""
+    memory = json.loads(FONTS.read_text()) if FONTS.exists() else {}
+    picks = {face: memory[face]["pick"] for face in missing if face in memory}
+    if not picks:
+        return []
+    files = sorted({memory[face]["file"] for face in picks})
+    say(f"Will also try the stand-ins that passed on {', '.join(files)} for {len(picks)} of the {len(missing)} missing fonts.")
+    return [{"fonts": picks}]
+
+
+def remember(receipt):
+    """Only a Repaired file teaches anything: its fonts passed every check in stamp.py."""
+    if receipt.get("stamp") != "Repaired" or not receipt.get("fonts"):
+        return
+    memory = json.loads(FONTS.read_text()) if FONTS.exists() else {}
+    for face, pick in receipt["fonts"].items():
+        memory[face] = {"pick": pick, "file": receipt.get("file"), "utc": time.strftime("%Y-%m-%d %H:%M", time.gmtime())}
+    FONTS.parent.mkdir(parents=True, exist_ok=True)
+    FONTS.write_text(json.dumps(memory, indent=1))
+
+
 def model_plans(bench, job, state, say):
     """The built-in search ended in Needs your eyes. Ask the model for fonts and widths and start one more round.
     Returns True when a second round started. Any failure leaves the stamp as the built-in search left it."""
@@ -156,8 +179,11 @@ def rescue(pub, out, say=print, plans=(), tries=24):
 
             state = follow({"looked", "done", "failed"})
             if state["status"] == "looked":
-                bench.post(f"/repair/{job}", json={"plans": list(plans), "tries": tries}).raise_for_status()
+                known = remembered(state["receipt"].get("missing_fonts") or [], say)
+                bench.post(f"/repair/{job}", json={"plans": known + list(plans), "tries": tries}).raise_for_status()
                 state = follow({"done", "failed"})
+                if state["status"] == "done":
+                    remember(state["receipt"])
                 if state["status"] == "done" and state["receipt"].get("stamp") == "Needs your eyes" \
                         and state["receipt"].get("missing_fonts") and model_plans(bench, job, state, say):
                     state = follow({"done", "failed"})
