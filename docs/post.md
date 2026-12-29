@@ -23,6 +23,9 @@ Under 280 characters on X and 300 on Bluesky. The address is written without htt
 
 ## Longer post, for LinkedIn or Reddit
 
+On LinkedIn there is no @flydotio. Fly's company page is linkedin.com/company/fly-io: where the post says
+@flydotio, type @Fly.io and pick the company from the list, so it shows as a link to their page.
+
 > Microsoft retired Publisher in October. Churches and schools have years of newsletters in .pub files.
 > A free converter still opens them, but on a busy page the words land on top of each other. On one
 > sample newsletter, 42.7% of the words overlapped and 98 of 1,614 were missing.
