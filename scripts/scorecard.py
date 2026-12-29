@@ -64,6 +64,15 @@ def blind_note():
     return f" {share} pages the person scored good were flagged Needs your eyes too."
 
 
+def about():
+    """The description above the scorecard, with the stamp limits read from the engine so they can't drift."""
+    text = (ROOT / "docs" / "about.md").read_text(encoding="utf-8")
+    limits = json.loads((ROOT / "engine" / "limits.json").read_text(encoding="utf-8"))
+    for key, value in limits.items():
+        text = text.replace("{" + key + "}", str(value))
+    return text.rstrip("\n").splitlines()
+
+
 def build():
     book, rows_in = claims()
     rows, failed = [], []
@@ -80,14 +89,15 @@ def build():
             failed.append(f"- {c['claim']}: {r['result']}")
     passed, total = sum(c["counts"] for c in rows_in), len(rows_in)
     live = f"\n**[Try it live]({book['live']})**\n" if book["live"] else ""
-    lines = [f"# {book['name']}", "", book["line"], live, f"## Score: {passed} of {total} proven", "",
+    lines = [f"# {book['name']}", "", book["line"], live, *about(), "", f"## Score: {passed} of {total} proven", "",
              "| Claim | Target | Result | Proof |", "|---|---|---|---|", *rows, "",
              "## What failed", "", *(failed or ["No claim is failing now."]), "",
              "Earlier failures, kept from each claim's history:", "",
              *(earlier_failures(rows_in) or ["None."]), "",
              "## Check it yourself", "", "EV-07 needs LibreOffice (`soffice`) on the path.", "",
              "```", "pip install -r requirements.txt", "sh samples/get_samples.sh", "python scripts/proofs.py EV-07", "```", "",
-             "Every line above is written by `scripts/scorecard.py` from the [evidence](evidence) folder.", ""]
+             "This file is written by `scripts/scorecard.py`: the description from `docs/about.md` and the limits from",
+             "`engine/limits.json`, and every result from the [evidence](evidence) folder.", ""]
     return "\n".join(lines)
 
 
