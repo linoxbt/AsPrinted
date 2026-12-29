@@ -42,7 +42,7 @@ On LinkedIn there is no @flydotio. Fly's company page is linkedin.com/company/fl
 > including the runs that failed.
 >
 > Try it live, no sign-in: https://http--keeper--default--lino-62.sprites.app/
-> Code: https://github.com/linoxbt/AsPrinted---Fly.io-Hackmas-hackathon
+> Code: https://github.com/linoxbt/AsPrinted
 
 ## Form answers
 
@@ -52,7 +52,7 @@ On LinkedIn there is no @flydotio. Fly's company page is linkedin.com/company/fl
 | What is your agent called? | AsPrinted |
 | What does your agent do? | AsPrinted opens old Microsoft Publisher files and repairs the pages that break. It checks each page against the picture and the text that Publisher stored inside the file, and tells you which files it can't vouch for. |
 | Which connectors? | Box, Anthropic, Pinecone |
-| Link to your code | https://github.com/linoxbt/AsPrinted---Fly.io-Hackmas-hackathon (make it public first) |
+| Link to your code | https://github.com/linoxbt/AsPrinted (make it public first) |
 | Link to your demo | https://http--keeper--default--lino-62.sprites.app/ (open it signed out first) |
 | Link to your post | The post above, once it is up |
 | Anything else? | Open the app and press Stamp this file. It starts a real fork, and the newsletter takes under a minute. The README is a scorecard: every line links to its proof, including what failed. |
@@ -60,7 +60,7 @@ On LinkedIn there is no @flydotio. Fly's company page is linkedin.com/company/fl
 This link opens the form with every answer above already filled in, apart from name, email and the
 post's link:
 
-https://docs.google.com/forms/d/e/1FAIpQLSfyfa0GMCBakU0rt54H54aFKYaVroS7R0yL96fNtbItREuRxg/viewform?usp=pp_url&entry.1666967541=AsPrinted&entry.988350658=AsPrinted%20opens%20old%20Microsoft%20Publisher%20files%20and%20repairs%20the%20pages%20that%20break.%20It%20checks%20each%20page%20against%20the%20picture%20and%20the%20text%20that%20Publisher%20stored%20inside%20the%20file%2C%20and%20tells%20you%20which%20files%20it%20can%27t%20vouch%20for.&entry.1218155276=Box%2C%20Anthropic%2C%20Pinecone&entry.1324048878=https%3A%2F%2Fgithub.com%2Flinoxbt%2FAsPrinted---Fly.io-Hackmas-hackathon&entry.1177352903=https%3A%2F%2Fhttp--keeper--default--lino-62.sprites.app%2F&entry.1009085119=Open%20the%20app%20and%20press%20Stamp%20this%20file.%20It%20starts%20a%20real%20fork%2C%20and%20the%20newsletter%20takes%20under%20a%20minute.%20The%20README%20is%20a%20scorecard%3A%20every%20line%20links%20to%20its%20proof%2C%20including%20what%20failed.
+https://docs.google.com/forms/d/e/1FAIpQLSfyfa0GMCBakU0rt54H54aFKYaVroS7R0yL96fNtbItREuRxg/viewform?usp=pp_url&entry.1666967541=AsPrinted&entry.988350658=AsPrinted%20opens%20old%20Microsoft%20Publisher%20files%20and%20repairs%20the%20pages%20that%20break.%20It%20checks%20each%20page%20against%20the%20picture%20and%20the%20text%20that%20Publisher%20stored%20inside%20the%20file%2C%20and%20tells%20you%20which%20files%20it%20can%27t%20vouch%20for.&entry.1218155276=Box%2C%20Anthropic%2C%20Pinecone&entry.1324048878=https%3A%2F%2Fgithub.com%2Flinoxbt%2FAsPrinted&entry.1177352903=https%3A%2F%2Fhttp--keeper--default--lino-62.sprites.app%2F&entry.1009085119=Open%20the%20app%20and%20press%20Stamp%20this%20file.%20It%20starts%20a%20real%20fork%2C%20and%20the%20newsletter%20takes%20under%20a%20minute.%20The%20README%20is%20a%20scorecard%3A%20every%20line%20links%20to%20its%20proof%2C%20including%20what%20failed.
 
 ## Before posting
 
