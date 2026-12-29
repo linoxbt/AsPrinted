@@ -15,7 +15,7 @@
         <input type="file" id="pick" accept=".pub,application/x-mspublisher,application/vnd.ms-publisher" class="visually-hidden">
       </label>
       <div class="finder-row">
-        <p class="hint">Up to {{ most }} MB. About two minutes for a short newsletter.</p>
+        <p class="hint">Up to {{ most }} MB. {% if took %}A run takes {{ took }} right now.{% endif %}</p>
         <button type="submit" id="send" class="btn btn-light btn-go" disabled>Check this file</button>
       </div>
     </form>

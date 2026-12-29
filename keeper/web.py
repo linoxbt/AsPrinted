@@ -111,7 +111,7 @@ def make(private=False):
         return f"https://{'http' if private else 'desk'}--{host.split('--', 1)[1]}"
 
     def page(request, name, **extra):
-        common = {"page": name, "quiet": quiet, "private": private, "other": other_address(request),
+        common = {"page": name, "quiet": quiet, "private": private, "other": other_address(request), "took": runs.typical(),
                   "per_day": runs.PER_DAY, "left": max(0, runs.PER_DAY - runs.used_today())}
         return pages.TemplateResponse(request, f"{name}.html", {**common, **extra})
 

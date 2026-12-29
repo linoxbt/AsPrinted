@@ -64,7 +64,7 @@ def queue(file, source="sample", box_id=None, data=None):
     with write, db() as con:
         waiting = con.execute("select count(*) from runs where status in ('queued', 'running') and source != 'blind'").fetchone()[0]
         if waiting > MAX_WAITING and source not in ("blind", "proof"):
-            raise Busy(f"{waiting} files are already waiting. Each takes about two minutes, so try again in a few minutes.")
+            raise Busy(f"{waiting} files are already waiting. Each takes {typical() or 'a minute or two'}, so try again in a few minutes.")
         today = used_today(con)
         if today >= PER_DAY:
             raise Busy(f"{today} files were checked in the last 24 hours, which is the daily limit. Try again later.")
@@ -158,6 +158,18 @@ def recent(limit=10, public=True):
                            "order by finished desc limit ?", (limit,)).fetchall()
     return [{"id": r["id"], "file": r["file"], "finished": r["finished"], "source": r["source"], **json.loads(r["receipt"])}
             for r in rows]
+
+
+def typical():
+    """How long a run really takes, fork to clean-up: the middle of the newest 20 finished runs, in words."""
+    with db() as con:
+        took = sorted(r[0] for r in con.execute(
+            "select finished - started from runs where status = 'done' and source in ('sample', 'upload', 'box') "
+            "and started is not null order by finished desc limit 20"))
+    if not took:
+        return None
+    middle = took[len(took) // 2]
+    return f"about {max(5, round(middle / 5) * 5)} seconds" if middle < 90 else f"about {round(middle / 60)} minutes"
 
 
 def counts(public=True):
