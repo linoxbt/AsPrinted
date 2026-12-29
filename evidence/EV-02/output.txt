@@ -1,4 +1,4 @@
-Box through the connector: 200
+Box through the connector: 500
 Searched /home/sprite, /etc, /tmp, /usr/local, /opt and the environment of every process this Sprite's user can read.
 Outside the image's own software: none
 Inside software that came with the Sprite image (examples in docs and tests):
@@ -22,4 +22,4 @@ Inside software that came with the Sprite image (examples in docs and tests):
    /opt/s2-default/share/s2-agents/codex/codex-resources/voice/lib/libgio-2.0.so.0 private key block
    /opt/s2-default/lib/node_modules/@earendil-works/pi-coding-agent/node_modules/@aws-sdk/nested-clients/dist-types/submodules/sts/commands/AssumeRoleCommand.d.ts AWS key
    /opt/s2-default/lib/node_modules/@earendil-works/pi-coding-agent/node_modules/@aws-sdk/nested-clients/dist-types/submodules/sts/commands/AssumeRoleWithWebIdentityCommand.d.ts AWS key
-RESULT Box answered 200 through the connector. 0 secrets found in 61,232 files, apart from 20 example keys in software that came with the Sprite image
+RESULT Box answered 500 through the connector. 0 secrets found in 61,254 files, apart from 20 example keys in software that came with the Sprite image

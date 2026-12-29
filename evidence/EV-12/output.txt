@@ -3,11 +3,12 @@
    Found the hidden picture.
    98 of 1614 stored words are missing.
    Plain conversion: match 0.772, 42.7% of words on top of words.
+   Will also try the stand-ins that passed on SampleNewsletter.pub for 8 of the 8 missing fonts.
    Try 1 of 24, match 0.873.
    Try 1 passes every check, so the search stops here.
    Stamp: Repaired.
    Bench destroyed.
-   Saved 3 files to AsPrinted/Rescued/SampleNewsletter (8).
+   Saved 3 files to AsPrinted/Rescued/SampleNewsletter (9).
 {
  "original": {
   "before": {
@@ -23,7 +24,7 @@
    "version": "2979632391946"
   }
  },
- "saved_to": "AsPrinted/Rescued/SampleNewsletter (8)",
+ "saved_to": "AsPrinted/Rescued/SampleNewsletter (9)",
  "saved": [
   "SampleNewsletter.pdf (309,946 bytes)",
   "SampleNewsletter.odg (182,975 bytes)",
@@ -31,4 +32,4 @@
  ],
  "stamp": "Repaired"
 }
-RESULT Original fingerprint same before and after (dd5ef2205462). Saved 3 files to AsPrinted/Rescued/SampleNewsletter (8). Stamp: Repaired
+RESULT Original fingerprint same before and after (dd5ef2205462). Saved 3 files to AsPrinted/Rescued/SampleNewsletter (9). Stamp: Repaired

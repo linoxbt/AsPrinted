@@ -2,6 +2,7 @@
    Found the hidden picture.
    98 of 1614 stored words are missing.
    Plain conversion: match 0.772, 42.7% of words on top of words.
+   Will also try the stand-ins that passed on SampleNewsletter.pub for 8 of the 8 missing fonts.
    Try 1 of 24, match 0.873.
    Try 1 passes every check, so the search stops here.
    Stamp: Repaired.
@@ -9,9 +10,9 @@
 {
  "forks_before": [],
  "forks_seen_during": [
-  "bench-job-1228-214700-68f8"
+  "bench-job-1229-102806-b37b"
  ],
  "forks_after": [],
  "stamp": "Repaired"
 }
-RESULT 0 forks before, 1 during (bench-job-1228-214700-68f8), 0 after. Stamp: Repaired
+RESULT 0 forks before, 1 during (bench-job-1229-102806-b37b), 0 after. Stamp: Repaired

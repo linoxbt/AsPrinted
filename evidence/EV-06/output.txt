@@ -3,10 +3,10 @@
 51318.pub                      Repaired         
 60685.pub                      Needs your eyes  Picture match 0.69 is under 0.84.
 LinkAt0And10.pub               Needs your eyes  The hidden picture is almost blank, so a match proves nothing.; Picture match 0.644 is under 0.84.
-LinkAt10.pub                   Needs your eyes  The hidden picture is almost blank, so a match proves nothing.; Picture match 0.714 is under 0.84.; One area of page one matches only None.
+LinkAt10.pub                   Needs your eyes  The hidden picture is almost blank, so a match proves nothing.; Picture match 0.714 is under 0.84.; No area of page one has enough on it to compare, area by area.
 LinkAt10And20And30.pub         Needs your eyes  The hidden picture is almost blank, so a match proves nothing.; Picture match 0.678 is under 0.84.
 LinkAt10And20And30And40.pub    Needs your eyes  The hidden picture is almost blank, so a match proves nothing.; Picture match 0.669 is under 0.84.
-LinkAt10Longer.pub             Needs your eyes  The hidden picture is almost blank, so a match proves nothing.; Picture match 0.714 is under 0.84.; One area of page one matches only None.
+LinkAt10Longer.pub             Needs your eyes  The hidden picture is almost blank, so a match proves nothing.; Picture match 0.714 is under 0.84.; No area of page one has enough on it to compare, area by area.
 LinkAt20.pub                   Needs your eyes  The hidden picture is almost blank, so a match proves nothing.; Picture match 0.732 is under 0.84.
 Sample.pub                     Verified         
 Sample2.pub                    Verified         
