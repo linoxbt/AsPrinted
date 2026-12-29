@@ -2,7 +2,8 @@
 
 Opens old Microsoft Publisher files and proves each one still looks and reads the way it did.
 
-**[Try it live](https://http--keeper--default--lino-62.sprites.app/)**
+**Live:** [https://http--keeper--default--lino-62.sprites.app/](https://http--keeper--default--lino-62.sprites.app/)  
+**Demo video:** [docs/demo.mp4](docs/demo.mp4)
 
 ## What it is
 

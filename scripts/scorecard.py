@@ -58,7 +58,8 @@ def build():
         note = blind_note() if c["id"] == "EV-14" else ""
         rows.append(f"| {c['claim']} | {c['target']} | {mark}: {r['result']}{note} | [{r['utc'][:10]}, {where}](evidence/{c['id']}/output.txt) |")
     passed, total = sum(c["counts"] for c in rows_in), len(rows_in)
-    live = f"\n**[Try it live]({book['live']})**\n" if book["live"] else ""
+    live = (f"\n**Live:** [{book['live']}]({book['live']})  \n**Demo video:** [docs/demo.mp4](docs/demo.mp4)\n"
+            if book["live"] else "")
     lines = [f"# {book['name']}", "", book["line"], live, *about(), "", f"## Score: {passed} of {total} proven", "",
              "| Claim | Target | Result | Proof |", "|---|---|---|---|", *rows, "",
              "## Check it yourself", "", "EV-07 needs LibreOffice (`soffice`) on the path.", "",
