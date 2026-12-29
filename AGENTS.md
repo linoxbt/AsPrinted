@@ -72,16 +72,21 @@ python scripts/scorecard.py
 Write one proof script per claim in `scripts/`. A proof exits 0 only when the target is met and prints one
 line that starts with `RESULT`.
 
-## 5. README is a scorecard
+## 5. README is built, never typed
 
-`README.md` is built by `scripts/scorecard.py`. Never type into it. It holds the name, one sentence, the
-live link, the score, the table of claims with proof links, what failed, and one command to check it.
+`README.md` is built by `scripts/scorecard.py`. Never type into it. It holds the name, one sentence, the live
+link, then the description of the app from `docs/about.md`, then the score, the table of claims with proof links,
+what failed, and one command to check it.
 
-It never holds: features, architecture, tech stack, how it works, install steps, a roadmap, badges, a
-table of contents, or thanks. Those go in `docs/`, and only if someone needs them.
+The description says what the app is, how it works, what the stamps mean, what the AI may do, what it runs on,
+what it can't do yet, and where things are. Edit `docs/about.md` to change it. Stamp limits are written as
+`{name}` and filled in from `engine/limits.json`, so they can't drift from the code. Any other number belongs in a
+claim, not in the description.
 
-If you want to say something new in the README, add a claim and prove it. The commit hook blocks a README
-that doesn't match the evidence.
+It never holds badges, a roadmap, a table of contents or thanks.
+
+If you want to claim something new, add a claim and prove it. The commit hook blocks a README that doesn't match
+the evidence and the description.
 
 ## 6. Words
 
