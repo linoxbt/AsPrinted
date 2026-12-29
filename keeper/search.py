@@ -80,8 +80,8 @@ def find(query, top=5):
 
 
 def piece(body, query, width=220):
-    """A short window of the page around the first word of the query that appears in it."""
+    """A short window of the page around the longest word of the query that appears in it."""
     lower = body.lower()
-    hits = [lower.find(w.lower()) for w in query.split() if len(w) > 2 and w.lower() in lower]
-    start = max(0, min(hits) - width // 3) if hits else 0
+    found = sorted((w.lower() for w in query.split() if len(w) > 3 and w.lower() in lower), key=len, reverse=True)
+    start = max(0, lower.find(found[0]) - width // 3) if found else 0
     return ("" if start == 0 else "... ") + body[start:start + width].strip() + (" ..." if start + width < len(body) else "")
